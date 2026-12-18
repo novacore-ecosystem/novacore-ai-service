@@ -28,6 +28,33 @@ public sealed class HostMongoInitializer(IMongoDatabase database)
             ],
             ct);
 
+        var requests = database.GetCollection<AccessRequest>(HostCollections.AccessRequests);
+        var requestIndexes = Builders<AccessRequest>.IndexKeys;
+        var openStatuses = Builders<AccessRequest>.Filter.In(
+            x => x.Status,
+            [AccessRequestStatus.Pending, AccessRequestStatus.Approved]);
+        await requests.Indexes.CreateManyAsync(
+            [
+                new CreateIndexModel<AccessRequest>(
+                    requestIndexes
+                        .Ascending(x => x.PackageId)
+                        .Ascending(x => x.RequesterTenantId),
+                    new CreateIndexOptions<AccessRequest>
+                    {
+                        Unique = true,
+                        PartialFilterExpression = openStatuses,
+                    }),
+                new CreateIndexModel<AccessRequest>(
+                    requestIndexes
+                        .Ascending(x => x.PublisherTenantId)
+                        .Descending(x => x.CreatedAt)),
+                new CreateIndexModel<AccessRequest>(
+                    requestIndexes
+                        .Ascending(x => x.RequesterTenantId)
+                        .Descending(x => x.CreatedAt)),
+            ],
+            ct);
+
         var versions = database.GetCollection<PackageVersionDocument>(HostCollections.PackageVersions);
         var versionIndexes = Builders<PackageVersionDocument>.IndexKeys;
         await versions.Indexes.CreateManyAsync(

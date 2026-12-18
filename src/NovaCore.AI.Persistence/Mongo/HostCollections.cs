@@ -13,4 +13,6 @@ public static class HostCollections
     public const string Packages = "ai_packages";
     /// <summary>Immutable package versions</summary>
     public const string PackageVersions = "ai_package_versions";
+    /// <summary>Access requests between tenants</summary>
+    public const string AccessRequests = "ai_access_requests";
 }

@@ -111,6 +111,90 @@ public sealed class MarketplaceStore(IMongoDatabase database) : IMarketplaceStor
 
     #endregion
 
+    #region Access requests
+
+    private IMongoCollection<AccessRequest> Requests
+        => database.GetCollection<AccessRequest>(HostCollections.AccessRequests);
+
+    public async Task<AccessRequest?> FindRequestAsync(
+        Guid id,
+        CancellationToken ct = default)
+        => await Requests
+            .Find(x => x.Id == id)
+            .FirstOrDefaultAsync(ct);
+
+    public async Task<AccessRequest?> FindOpenRequestAsync(
+        Guid packageId,
+        string requesterTenantId,
+        CancellationToken ct = default)
+        => await Requests
+            .Find(x => x.PackageId == packageId
+                && x.RequesterTenantId == requesterTenantId
+                && (x.Status == AccessRequestStatus.Pending
+                    || x.Status == AccessRequestStatus.Approved))
+            .FirstOrDefaultAsync(ct);
+
+    public async Task<bool> TryAddRequestAsync(
+        AccessRequest request,
+        CancellationToken ct = default)
+    {
+        try
+        {
+            await Requests.InsertOneAsync(request, cancellationToken: ct);
+
+            return true;
+        }
+        catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        {
+            return false;
+        }
+    }
+
+    public async Task ReplaceRequestAsync(
+        AccessRequest request,
+        CancellationToken ct = default)
+    {
+        request.Touch();
+        await Requests.ReplaceOneAsync(
+            x => x.Id == request.Id,
+            request,
+            cancellationToken: ct);
+    }
+
+    public async Task<PaginatedResult<AccessRequest>> ListRequestsAsync(
+        string tenantKey,
+        bool incoming,
+        AccessRequestStatus? status,
+        int page,
+        int pageSize,
+        CancellationToken ct = default)
+    {
+        var builder = Builders<AccessRequest>.Filter;
+        var filter = incoming
+            ? builder.Eq(x => x.PublisherTenantId, tenantKey)
+            : builder.Eq(x => x.RequesterTenantId, tenantKey);
+        if (status is not null)
+            filter &= builder.Eq(x => x.Status, status.Value);
+
+        var total = await Requests.CountDocumentsAsync(filter, cancellationToken: ct);
+        var items = await Requests
+            .Find(filter)
+            .SortByDescending(x => x.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Limit(pageSize)
+            .ToListAsync(ct);
+
+        return new PaginatedResult<AccessRequest>
+        {
+            Items = items,
+            PageNumber = page,
+            PageSize = pageSize,
+            TotalCount = (int)total,
+        };
+    }
+
+    #endregion
+
     #region Versions
 
     public async Task<PackageVersionDocument?> FindVersionAsync(

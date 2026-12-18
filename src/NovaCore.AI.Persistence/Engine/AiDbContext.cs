@@ -18,4 +18,5 @@ public sealed class AiDbContext(DbContextOptions<AiDbContext> options)
     public DbSet<ContextConfiguration> ContextConfigurations { get; set; } = null!;
     public DbSet<ContextAssignment> ContextAssignments { get; set; } = null!;
     public DbSet<ContextPackageDraft> ContextPackageDrafts { get; set; } = null!;
+    public DbSet<ContextPackageImport> ContextPackageImports { get; set; } = null!;
 }

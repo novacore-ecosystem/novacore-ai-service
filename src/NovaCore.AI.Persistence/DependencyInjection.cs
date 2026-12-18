@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.TryAddScoped<IContextConfigStore, ContextConfigStore>();
         services.TryAddScoped<IPackageDraftStore, PackageDraftStore>();
         services.TryAddScoped<IMarketplaceStore, MarketplaceStore>();
+        services.TryAddScoped<IPackageImportStore, PackageImportStore>();
 
         return services;
     }
