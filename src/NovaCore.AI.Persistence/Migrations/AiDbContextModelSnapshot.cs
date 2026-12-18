@@ -252,10 +252,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("source_package");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
                         .HasColumnName("status");
 
                     b.PrimitiveCollection<List<string>>("Tags")
@@ -289,7 +287,7 @@ namespace NovaCore.AI.Persistence.Migrations
                     b.HasIndex("FolderId", "Name")
                         .IsUnique()
                         .HasDatabaseName("ix_context_files_folder_id_name")
-                        .HasFilter("status <> 'Deleted'");
+                        .HasFilter("status <> 3");
 
                     NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("FolderId", "Name"), false);
 
@@ -346,10 +344,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("size_bytes");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
                         .HasColumnName("status");
 
                     b.Property<string>("StorageKey")
@@ -424,10 +420,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("character varying(4000)")
                         .HasColumnName("path");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
                         .HasColumnName("status");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -451,7 +445,7 @@ namespace NovaCore.AI.Persistence.Migrations
                     b.HasIndex("ParentId", "Name")
                         .IsUnique()
                         .HasDatabaseName("ix_context_folders_parent_id_name")
-                        .HasFilter("status <> 'Deleted'");
+                        .HasFilter("status <> 3");
 
                     NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("ParentId", "Name"), false);
 
@@ -476,10 +470,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
-                    b.Property<string>("CredentialSource")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("CredentialSource")
+                        .HasColumnType("integer")
                         .HasColumnName("credential_source");
 
                     b.Property<string>("Feature")
@@ -498,9 +490,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("provider");
 
-                    b.Property<string>("Tier")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int?>("Tier")
+                        .HasColumnType("integer")
                         .HasColumnName("tier");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -598,10 +589,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
-                    b.Property<string>("DefaultCredentialSource")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("DefaultCredentialSource")
+                        .HasColumnType("integer")
                         .HasColumnName("default_credential_source");
 
                     b.Property<string>("DefaultModel")
@@ -614,9 +603,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("default_provider");
 
-                    b.Property<string>("DefaultTier")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int?>("DefaultTier")
+                        .HasColumnType("integer")
                         .HasColumnName("default_tier");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -807,8 +795,7 @@ namespace NovaCore.AI.Persistence.Migrations
 
                             b1.Property<string>("Key");
 
-                            b1.Property<string>("Kind")
-                                .IsRequired();
+                            b1.Property<int>("Kind");
 
                             b1.Property<Guid?>("TargetId");
 

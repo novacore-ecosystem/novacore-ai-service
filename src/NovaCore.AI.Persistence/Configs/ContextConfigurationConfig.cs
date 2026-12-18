@@ -29,7 +29,6 @@ public sealed class ContextConfigurationConfig : IEntityTypeConfiguration<Contex
                 owned =>
                 {
                     owned.ToJson("selectors");
-                    owned.Property(x => x.Kind).HasConversion<string>();
                 });
 
         builder

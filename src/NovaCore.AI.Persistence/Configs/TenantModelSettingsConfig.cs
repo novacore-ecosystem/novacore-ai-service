@@ -22,14 +22,10 @@ public sealed class TenantModelSettingsConfig : IEntityTypeConfiguration<TenantM
 
         builder
             .Property(x => x.DefaultCredentialSource)
-            .HasConversion<string>()
-            .HasMaxLength(20)
             .IsRequired();
 
         builder
-            .Property(x => x.DefaultTier)
-            .HasConversion<string>()
-            .HasMaxLength(20);
+            .Property(x => x.DefaultTier);
 
         builder.ConfigureCommonFields();
     }

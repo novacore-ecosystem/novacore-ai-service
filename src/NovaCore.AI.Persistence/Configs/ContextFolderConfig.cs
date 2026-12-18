@@ -26,13 +26,11 @@ public sealed class ContextFolderConfig : IEntityTypeConfiguration<ContextFolder
 
         builder
             .Property(x => x.Status)
-            .HasConversion<string>()
-            .HasMaxLength(20)
             .IsRequired();
 
         builder
             .HasIndex(x => new { x.ParentId, x.Name })
-            .HasFilter("status <> 'Deleted'")
+            .HasFilter("status <> 3")
             .AreNullsDistinct(false)
             .IsUnique();
 

@@ -26,8 +26,6 @@ public sealed class ContextFileVersionConfig : IEntityTypeConfiguration<ContextF
 
         builder
             .Property(x => x.Status)
-            .HasConversion<string>()
-            .HasMaxLength(20)
             .IsRequired();
 
         builder

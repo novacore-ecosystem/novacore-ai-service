@@ -26,8 +26,6 @@ public sealed class ContextFileConfig : IEntityTypeConfiguration<ContextFile>
 
         builder
             .Property(x => x.Status)
-            .HasConversion<string>()
-            .HasMaxLength(20)
             .IsRequired();
 
         builder
@@ -44,7 +42,7 @@ public sealed class ContextFileConfig : IEntityTypeConfiguration<ContextFile>
 
         builder
             .HasIndex(x => new { x.FolderId, x.Name })
-            .HasFilter("status <> 'Deleted'")
+            .HasFilter("status <> 3")
             .AreNullsDistinct(false)
             .IsUnique();
 

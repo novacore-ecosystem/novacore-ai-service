@@ -32,14 +32,10 @@ public sealed class FunctionModelOverrideConfig : IEntityTypeConfiguration<Funct
 
         builder
             .Property(x => x.CredentialSource)
-            .HasConversion<string>()
-            .HasMaxLength(20)
             .IsRequired();
 
         builder
-            .Property(x => x.Tier)
-            .HasConversion<string>()
-            .HasMaxLength(20);
+            .Property(x => x.Tier);
 
         builder
             .HasIndex(x => new { x.Application, x.Feature })
