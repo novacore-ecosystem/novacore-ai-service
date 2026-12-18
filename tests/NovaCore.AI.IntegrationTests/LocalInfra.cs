@@ -1,3 +1,5 @@
+using Amazon.S3;
+
 namespace NovaCore.AI.IntegrationTests;
 
 /// <summary>
@@ -12,4 +14,14 @@ public static class LocalInfra
     public static string Mongo
         => Environment.GetEnvironmentVariable("AI_TEST_MONGO")
             ?? "mongodb://localhost:27017";
+
+    public static AmazonS3Client S3()
+        => new(
+            "minioadmin",
+            "minioadmin-local",
+            new AmazonS3Config
+            {
+                ServiceURL = Environment.GetEnvironmentVariable("AI_TEST_MINIO") ?? "http://localhost:9000",
+                ForcePathStyle = true,
+            });
 }

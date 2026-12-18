@@ -1,3 +1,6 @@
+using Amazon.S3;
+using Amazon.S3.Util;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -15,12 +18,14 @@ using Npgsql;
 namespace NovaCore.AI.IntegrationTests;
 
 /// <summary>
-/// Hosts the API against the local PostgreSQL and MongoDB, with databases of its own
+/// Hosts the API against the local PostgreSQL, MongoDB and MinIO, with a database and bucket of its own
 /// </summary>
-public sealed class AiApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class AiApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     /// <summary>Database this factory uses in both PostgreSQL and MongoDB</summary>
     public string Database { get; } = $"ai_it_{Guid.NewGuid():N}";
+    /// <summary>Bucket this factory uses</summary>
+    public string Bucket => Database.Replace('_', '-');
 
     /// <summary>
     /// Creates the PostgreSQL database; call before the first request
@@ -35,7 +40,7 @@ public sealed class AiApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
     }
 
     /// <summary>
-    /// Creates the database, applies the schema and seeds a mock model and the platform defaults
+    /// Creates the database and bucket, applies the schema and seeds a mock model and the platform defaults
     /// </summary>
     public async Task InitializeAsync()
     {
@@ -45,6 +50,9 @@ public sealed class AiApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
             .GetRequiredService<AiDbContext>()
             .Database
             .MigrateAsync();
+
+        using var s3 = LocalInfra.S3();
+        await s3.PutBucketAsync(Bucket);
 
         var catalog = scope.ServiceProvider.GetRequiredService<IModelCatalogStore>();
         await catalog.UpsertAsync(Mock("mock-small", ModelTier.Economy));
@@ -65,6 +73,14 @@ public sealed class AiApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
 
     Task IAsyncLifetime.DisposeAsync() => Task.CompletedTask;
 
+    /// <summary>
+    /// Adds settings on top of the common ones
+    /// </summary>
+    /// <param name="builder">Host builder</param>
+    protected virtual void ConfigureSettings(IWebHostBuilder builder)
+    {
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -72,6 +88,9 @@ public sealed class AiApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
         builder.UseSetting("ConnectionStrings:MongoDB", LocalInfra.Mongo);
         builder.UseSetting("Mongo:Database", Database);
         builder.UseSetting("Ai:Platform:MockProviderEnabled", "true");
+        builder.UseSetting("Storage:Bucket", Bucket);
+        builder.UseSetting("Jobs:Enabled", "false");
+        ConfigureSettings(builder);
     }
 
     protected override void Dispose(bool disposing)
@@ -87,6 +106,9 @@ public sealed class AiApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
         command.ExecuteNonQuery();
 
         new MongoClient(LocalInfra.Mongo).DropDatabase(Database);
+
+        using var s3 = LocalInfra.S3();
+        AmazonS3Util.DeleteS3BucketWithObjectsAsync(s3, Bucket).GetAwaiter().GetResult();
     }
 
     private static ModelDefinition Mock(string model, ModelTier tier)
