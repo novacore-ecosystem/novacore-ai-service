@@ -1,4 +1,6 @@
+using NovaCore.AI.Infrastructure.Jobs;
 using NovaCore.AI.Infrastructure.Models;
+using NovaCore.AI.Infrastructure.Storage;
 using NovaCore.BuildingBlock.Caching.InMemory.DependencyInjection;
 using NovaCore.BuildingBlock.Infrastructure.Extensions;
 
@@ -19,7 +21,9 @@ public static class DependencyInjection
         services
             .AddAppLogger()
             .AddInMemoryCache()
-            .AddAiModels(configuration);
+            .AddAiModels(configuration)
+            .AddObjectStorage(configuration)
+            .AddJobs(configuration);
 
         return services;
     }
