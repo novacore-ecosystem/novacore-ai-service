@@ -7,7 +7,6 @@ public sealed class HealthTests(AiApiFactory factory) : IClassFixture<AiApiFacto
     [Fact]
     public async Task Health_ReportsBothDatabasesReachable()
     {
-        await factory.CreateDatabaseAsync();
         var client = factory.CreateClient();
 
         var response = await client.GetAsync("/health");
