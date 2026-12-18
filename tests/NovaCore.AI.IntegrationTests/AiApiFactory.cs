@@ -12,6 +12,7 @@ using NovaCore.AI.Application.Abstractions.Models;
 using NovaCore.AI.Domain.Models.Documents;
 using NovaCore.AI.Domain.Models.Enums;
 using NovaCore.AI.Persistence.Engine;
+using NovaCore.AI.Persistence.Mongo;
 
 using Npgsql;
 
@@ -53,6 +54,9 @@ public class AiApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         using var s3 = LocalInfra.S3();
         await s3.PutBucketAsync(Bucket);
+        await scope.ServiceProvider
+            .GetRequiredService<HostMongoInitializer>()
+            .EnsureIndexesAsync();
 
         var catalog = scope.ServiceProvider.GetRequiredService<IModelCatalogStore>();
         await catalog.UpsertAsync(Mock("mock-small", ModelTier.Economy));
