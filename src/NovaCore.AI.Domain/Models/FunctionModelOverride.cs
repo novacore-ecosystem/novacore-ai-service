@@ -7,6 +7,9 @@ namespace NovaCore.AI.Domain.Models;
 /// </summary>
 public sealed class FunctionModelOverride : AggregateRoot<Guid>, IAuditable
 {
+    /// <summary>Feature value that covers every feature of an application</summary>
+    public const string AnyFeature = "*";
+
     /// <summary>Application or module key</summary>
     public string Application { get; private set; } = string.Empty;
     /// <summary>Feature or task category key</summary>
@@ -46,7 +49,7 @@ public sealed class FunctionModelOverride : AggregateRoot<Guid>, IAuditable
         {
             Id = Guid.CreateVersion7(),
             Application = Slugs.Key(application, "Application"),
-            Feature = Slugs.Key(feature, "Feature"),
+            Feature = feature?.Trim() == AnyFeature ? AnyFeature : Slugs.Key(feature, "Feature"),
         };
         item.Change(
             provider,
