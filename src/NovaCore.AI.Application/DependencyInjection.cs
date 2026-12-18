@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
+using NovaCore.AI.Application.Context;
 using NovaCore.AI.Application.Models.Catalog;
 using NovaCore.AI.Application.Models.Configuration;
 using NovaCore.AI.Application.Models.Execution;
@@ -19,6 +20,12 @@ public static class DependencyInjection
         this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
+
+        services.AddScoped<ContextAuditor>();
+        services.AddScoped<ContextFolderService>();
+        services.AddScoped<ContextFileService>();
+        services.AddScoped<ContextBulkService>();
+        services.AddScoped<ContextPurgeService>();
 
         services.AddScoped<ModelConfigCache>();
         services.AddScoped<IModelResolver, ModelResolver>();
