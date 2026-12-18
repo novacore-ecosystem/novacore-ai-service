@@ -10,3 +10,4 @@ global using NovaCore.AI.Domain.Composition;
 global using NovaCore.AI.Domain.Context;
 global using NovaCore.AI.Application.Abstractions.Composition;
 global using NovaCore.AI.Application.Context;
+global using NovaCore.AI.Application.Abstractions.Packages;

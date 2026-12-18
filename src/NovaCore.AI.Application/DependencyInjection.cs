@@ -8,6 +8,7 @@ using NovaCore.AI.Application.Models.Catalog;
 using NovaCore.AI.Application.Models.Configuration;
 using NovaCore.AI.Application.Models.Execution;
 using NovaCore.AI.Application.Models.Resolution;
+using NovaCore.AI.Application.Packages;
 
 namespace NovaCore.AI.Application;
 
@@ -29,6 +30,9 @@ public static class DependencyInjection
         services.AddScoped<ContextBulkService>();
         services.AddScoped<ContextPurgeService>();
         services.AddScoped<ContextConfigService>();
+        services.AddScoped<PackageDraftService>();
+        services.AddScoped<PackagePublishService>();
+        services.AddScoped<MarketplaceService>();
         services.AddScoped<IContextComposer, ContextComposer>();
         services.AddSingleton<ITokenEstimator, CharacterTokenEstimator>();
         services.AddSingleton<IContextTrimStrategy, WholeFileTrimStrategy>();
