@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 using NovaCore.AI.DbMigrator.Hosting;
+using NovaCore.AI.DbMigrator.Seeders.Models.Processors.DefaultCatalog;
 using NovaCore.AI.Infrastructure.Tenancy;
 using NovaCore.AI.Persistence.Engine;
 using NovaCore.AI.Persistence.Mongo;
@@ -29,10 +30,15 @@ services.AddMigration(
                 ct);
         }
 
-        // Shared host collections and their indexes
+        // Shared host collections, their indexes and starting data
         await context.Services
             .GetRequiredService<HostMongoInitializer>()
             .EnsureIndexesAsync(ct);
+
+        await using var scope = context.Services.CreateAsyncScope();
+        await scope.ServiceProvider
+            .GetRequiredService<DefaultCatalogProcessor>()
+            .RunAsync(ct);
     },
     typeof(Program).Assembly);
 

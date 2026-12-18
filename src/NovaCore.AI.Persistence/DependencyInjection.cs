@@ -5,8 +5,11 @@ using Microsoft.Extensions.Options;
 
 using MongoDB.Driver;
 
+using NovaCore.AI.Application.Abstractions.Models;
+using NovaCore.AI.Persistence.Contexts.Models;
 using NovaCore.AI.Persistence.Engine.UnitOfWork;
 using NovaCore.AI.Persistence.Mongo;
+using NovaCore.AI.Persistence.Mongo.Stores;
 using NovaCore.BuildingBlock.MultiTenancy.Ef;
 using NovaCore.BuildingBlock.MultiTenancy.Ef.Configuration;
 using NovaCore.BuildingBlock.Mongo;
@@ -36,6 +39,9 @@ public static class DependencyInjection
 
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<HostMongoInitializer>();
+        services.TryAddScoped<IModelCatalogStore, ModelCatalogStore>();
+        services.TryAddScoped<IPlatformSettingsStore, PlatformSettingsStore>();
+        services.TryAddScoped<ITenantModelConfigStore, TenantModelConfigStore>();
 
         return services;
     }

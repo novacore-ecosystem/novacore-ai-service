@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
+using NovaCore.AI.DbMigrator.Seeders.Models.Processors.DefaultCatalog;
 using NovaCore.AI.Infrastructure.Tenancy;
 using NovaCore.AI.Persistence;
 
@@ -56,6 +57,7 @@ public static class ConfigurationEngine
         services.AddSingleton(configuration);
         services.AddTenancy(configuration);
         services.AddPersistence(configuration);
+        services.AddScoped<DefaultCatalogProcessor>();
 
         return services;
     }

@@ -1,3 +1,5 @@
+using NovaCore.AI.Infrastructure.Models;
+using NovaCore.BuildingBlock.Caching.InMemory.DependencyInjection;
 using NovaCore.BuildingBlock.Infrastructure.Extensions;
 
 namespace NovaCore.AI.Infrastructure;
@@ -14,7 +16,10 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddAppLogger();
+        services
+            .AddAppLogger()
+            .AddInMemoryCache()
+            .AddAiModels(configuration);
 
         return services;
     }
