@@ -58,6 +58,50 @@ public sealed class ContextFile : AggregateRoot<Guid>, IAuditable
         };
 
     /// <summary>
+    /// Creates an active file whose first version is already committed, for cloned content
+    /// </summary>
+    /// <param name="id">File id</param>
+    /// <param name="folderId">Folder</param>
+    /// <param name="name">Name</param>
+    /// <param name="contentType">Media type</param>
+    /// <param name="sizeBytes">Size in bytes</param>
+    /// <param name="category">Category key</param>
+    /// <param name="tags">Tags</param>
+    /// <param name="source">Package id and version</param>
+    /// <returns>The file</returns>
+    public static ContextFile CreateImported(
+        Guid id,
+        Guid? folderId,
+        string name,
+        string contentType,
+        long sizeBytes,
+        string? category,
+        IEnumerable<string>? tags,
+        string source)
+    {
+        var file = new ContextFile
+        {
+            Id = id,
+            FolderId = folderId,
+            Name = ContextNames.Validate(name, "Name"),
+            ContentType = Guard.Required(
+                contentType,
+                200,
+                "Content type"),
+            Status = ResourceStatus.Pending,
+        };
+        file.Classify(category, tags);
+        file.MarkImported(source);
+        file.NextVersion = 2;
+        file.Activate(
+            1,
+            sizeBytes,
+            file.ContentType);
+
+        return file;
+    }
+
+    /// <summary>
     /// Takes the next version number
     /// </summary>
     /// <returns>The number reserved for an upload</returns>
