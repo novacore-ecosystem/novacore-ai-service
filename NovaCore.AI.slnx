@@ -8,6 +8,7 @@
     <Project Path="src/NovaCore.AI.Persistence/NovaCore.AI.Persistence.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/NovaCore.AI.IntegrationTests/NovaCore.AI.IntegrationTests.csproj" />
     <Project Path="tests/NovaCore.AI.UnitTests/NovaCore.AI.UnitTests.csproj" />
   </Folder>
 </Solution>

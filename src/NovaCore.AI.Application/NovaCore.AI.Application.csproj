@@ -7,7 +7,7 @@
   <ItemGroup>
     <PackageReference Include="NovaCore.BuildingBlock.Application" />
     <PackageReference Include="NovaCore.BuildingBlock.Contract" />
-    <PackageReference Include="NovaCore.BuildingBlock.Messaging.Outbox" />
+    <PackageReference Include="NovaCore.BuildingBlock.Caching" />
   </ItemGroup>
 
 </Project>

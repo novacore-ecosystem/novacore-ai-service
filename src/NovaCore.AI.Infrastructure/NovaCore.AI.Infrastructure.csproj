@@ -10,17 +10,11 @@
 
   <ItemGroup>
     <PackageReference Include="NovaCore.BuildingBlock.Infrastructure" />
-    <PackageReference Include="NovaCore.BuildingBlock.Messaging.Kafka" />
-    <PackageReference Include="NovaCore.BuildingBlock.Messaging.Inbox" />
-    <PackageReference Include="NovaCore.BuildingBlock.Messaging.Outbox" />
-    <PackageReference Include="NovaCore.BuildingBlock.Persistence.Ef.AuditOutbox" />
-    <PackageReference Include="NovaCore.BuildingBlock.Messaging.Mongo" />
-    <PackageReference Include="NovaCore.BuildingBlock.BackgroundJobs" />
-    <PackageReference Include="NovaCore.BuildingBlock.BackgroundJobs.Mongo" />
+    <PackageReference Include="NovaCore.BuildingBlock.Caching.InMemory" />
     <PackageReference Include="NovaCore.BuildingBlock.Caching.Redis" />
     <PackageReference Include="NovaCore.BuildingBlock.MultiTenancy" />
     <PackageReference Include="NovaCore.BuildingBlock.MultiTenancy.Grpc" />
-    <PackageReference Include="MongoDB.Driver" />
+    <PackageReference Include="AWSSDK.S3" />
   </ItemGroup>
 
 </Project>
