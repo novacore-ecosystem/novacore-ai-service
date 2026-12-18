@@ -117,9 +117,9 @@ public sealed class ContextComposer(
             segments.Add(Segment(item, tokens, decision.Included, decision.Reason));
             if (!decision.Included) continue;
 
-            body.Append("### ").Append(item.Path).AppendLine();
-            body.AppendLine(texts[item.File.Id].Trim());
-            body.AppendLine();
+            body.Append("### ").Append(item.Path).Append('\n');
+            body.Append(texts[item.File.Id].Trim()).Append('\n');
+            body.Append('\n');
             total += tokens;
         }
 
