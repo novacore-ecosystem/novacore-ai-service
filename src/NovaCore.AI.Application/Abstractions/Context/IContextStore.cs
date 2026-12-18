@@ -1,3 +1,4 @@
+using NovaCore.AI.Domain.Composition;
 using NovaCore.AI.Domain.Context;
 
 namespace NovaCore.AI.Application.Abstractions.Context;
@@ -103,6 +104,14 @@ public interface IContextStore
     /// </summary>
     void Reset();
 
+    /// <summary>
+    /// Lists the active files a rule picks, in a stable order
+    /// </summary>
+    /// <param name="selector">Rule</param>
+    Task<SelectedFile[]> SelectFilesAsync(
+        ContextSelector selector,
+        CancellationToken ct = default);
+
     void Add(ContextFolder folder);
     void Add(ContextFile file);
     void Add(ContextFileVersion version);
@@ -112,6 +121,11 @@ public interface IContextStore
 
     Task SaveAsync(CancellationToken ct = default);
 }
+
+public sealed record SelectedFile(
+    ContextFile File,
+    string Path,
+    string StorageKey);
 
 public sealed record ContextSearchCriteria(
     string? Text,

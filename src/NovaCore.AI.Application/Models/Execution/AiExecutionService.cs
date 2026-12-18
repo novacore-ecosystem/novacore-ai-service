@@ -5,7 +5,8 @@ public sealed class AiExecutionService(
     IEnumerable<IAiProvider> providers,
     IPlatformCredentials platformCredentials,
     ITenantModelConfigStore tenantStore,
-    ISecretProtector protector) : IAiExecutionService
+    ISecretProtector protector,
+    IContextComposer composer) : IAiExecutionService
 {
     public async Task<AiChatResult> ChatAsync(
         AiChatRequest request,
@@ -25,9 +26,12 @@ public sealed class AiExecutionService(
             ?? throw new BadRequestException($"Provider '{resolved.Provider}' has no integration.");
         var access = await FindAccessAsync(resolved, ct);
 
+        var (messages, usage) = await WithContextAsync(
+            request,
+            ct);
         var providerRequest = new AiProviderRequest(
             resolved.Model,
-            request.Messages,
+            messages,
             request.MaxOutputTokens,
             request.Temperature);
         var response = await provider.ChatAsync(
@@ -39,7 +43,33 @@ public sealed class AiExecutionService(
             response.Content,
             response.InputTokens,
             response.OutputTokens,
-            resolved);
+            resolved,
+            usage);
+    }
+
+    private async Task<(IReadOnlyList<AiMessage>, ContextUsage?)> WithContextAsync(
+        AiChatRequest request,
+        CancellationToken ct)
+    {
+        if (!request.UseContext)
+            return (request.Messages, null);
+
+        var composed = await composer.ComposeAsync(
+            request.Application,
+            request.Feature,
+            null,
+            ct);
+        if (composed is null || composed.Text.Length == 0)
+            return (request.Messages, null);
+
+        var system = new AiMessage("system", $"Use this knowledge when answering:\n\n{composed.Text}");
+        var usage = new ContextUsage(
+            composed.TotalTokens,
+            composed.Truncated,
+            composed.FromCache,
+            composed.Segments.Count(x => x.Included));
+
+        return ([system, .. request.Messages], usage);
     }
 
     private async Task<ProviderAccess> FindAccessAsync(

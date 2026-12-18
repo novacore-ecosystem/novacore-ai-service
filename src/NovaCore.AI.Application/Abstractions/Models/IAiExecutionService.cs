@@ -19,10 +19,18 @@ public sealed record AiChatRequest(
     ModelTier? Tier = null,
     ModelCapabilities Required = ModelCapabilities.Chat,
     int? MaxOutputTokens = null,
-    double? Temperature = null);
+    double? Temperature = null,
+    bool UseContext = false);
 
 public sealed record AiChatResult(
     string Content,
     int InputTokens,
     int OutputTokens,
-    ResolvedModel Model);
+    ResolvedModel Model,
+    ContextUsage? Context);
+
+public sealed record ContextUsage(
+    int Tokens,
+    bool Truncated,
+    bool FromCache,
+    int Files);

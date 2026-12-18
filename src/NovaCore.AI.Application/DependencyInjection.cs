@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
+using NovaCore.AI.Application.Abstractions.Composition;
+using NovaCore.AI.Application.Composition;
 using NovaCore.AI.Application.Context;
 using NovaCore.AI.Application.Models.Catalog;
 using NovaCore.AI.Application.Models.Configuration;
@@ -26,6 +28,10 @@ public static class DependencyInjection
         services.AddScoped<ContextFileService>();
         services.AddScoped<ContextBulkService>();
         services.AddScoped<ContextPurgeService>();
+        services.AddScoped<ContextConfigService>();
+        services.AddScoped<IContextComposer, ContextComposer>();
+        services.AddSingleton<ITokenEstimator, CharacterTokenEstimator>();
+        services.AddSingleton<IContextTrimStrategy, WholeFileTrimStrategy>();
 
         services.AddScoped<ModelConfigCache>();
         services.AddScoped<IModelResolver, ModelResolver>();
