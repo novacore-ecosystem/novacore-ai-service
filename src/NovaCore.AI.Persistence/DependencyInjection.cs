@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 
 using MongoDB.Driver;
 
+using NovaCore.AI.Application.Abstractions.Composition;
 using NovaCore.AI.Application.Abstractions.Context;
 using NovaCore.AI.Application.Abstractions.Models;
 using NovaCore.AI.Persistence.Contexts.Context;
@@ -45,6 +46,7 @@ public static class DependencyInjection
         services.TryAddScoped<IPlatformSettingsStore, PlatformSettingsStore>();
         services.TryAddScoped<ITenantModelConfigStore, TenantModelConfigStore>();
         services.TryAddScoped<IContextStore, ContextStore>();
+        services.TryAddScoped<IContextConfigStore, ContextConfigStore>();
 
         return services;
     }

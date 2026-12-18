@@ -1,4 +1,5 @@
 using NovaCore.AI.Application.Abstractions.Context;
+using NovaCore.AI.Domain.Composition;
 using NovaCore.AI.Domain.Context;
 using NovaCore.AI.Domain.Context.Enums;
 
@@ -171,6 +172,41 @@ public sealed class ContextStore(AiDbContext context) : IContextStore
         };
     }
 
+    public async Task<SelectedFile[]> SelectFilesAsync(
+        ContextSelector selector,
+        CancellationToken ct = default)
+    {
+        var files = context.ContextFiles
+            .AsNoTracking()
+            .Where(x => x.Status == ResourceStatus.Active && x.CurrentVersion > 0);
+
+        var folderPaths = await FolderPathsAsync(selector, ct);
+        var folderIds = folderPaths.Keys.ToList();
+        files = selector.Kind switch
+        {
+            SelectorKind.Folder => files.Where(x => x.FolderId != null && folderIds.Contains(x.FolderId.Value)),
+            SelectorKind.File => files.Where(x => x.Id == selector.TargetId),
+            SelectorKind.Category => files.Where(x => x.Category == selector.Key),
+            _ => files.Where(x => x.Tags.Contains(selector.Key!)),
+        };
+
+        var found = await files.ToListAsync(ct);
+        var ids = found.Select(x => x.Id).ToList();
+        var keys = await context.ContextFileVersions
+            .AsNoTracking()
+            .Where(x => ids.Contains(x.FileId) && x.Status == VersionStatus.Committed)
+            .Select(x => new { x.FileId, x.VersionNo, x.StorageKey })
+            .ToListAsync(ct);
+        var allFolders = await FolderPathLookupAsync(found, ct);
+
+        return [.. found
+            .Select(x => new SelectedFile(
+                x,
+                BuildPath(x, allFolders),
+                keys.First(k => k.FileId == x.Id && k.VersionNo == x.CurrentVersion).StorageKey))
+            .OrderBy(x => x.Path, StringComparer.Ordinal)];
+    }
+
     #endregion
 
     #region Maintenance
@@ -260,5 +296,52 @@ public sealed class ContextStore(AiDbContext context) : IContextStore
             .ToListAsync(ct);
 
         return query.Where(x => x.FolderId != null && ids.Contains(x.FolderId.Value));
+    }
+
+    private async Task<Dictionary<Guid, string>> FolderPathsAsync(
+        ContextSelector selector,
+        CancellationToken ct)
+    {
+        if (selector.Kind != SelectorKind.Folder || selector.TargetId is null) return [];
+
+        var root = await context.ContextFolders
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == selector.TargetId && x.Status == ResourceStatus.Active, ct);
+        if (root is null) return [];
+
+        var prefix = root.Path + "/";
+        var query = context.ContextFolders
+            .AsNoTracking()
+            .Where(x => x.Status == ResourceStatus.Active
+                && (x.Id == root.Id || (selector.IncludeSubfolders && x.Path.StartsWith(prefix))));
+
+        return await query.ToDictionaryAsync(x => x.Id, x => x.Path, ct);
+    }
+
+    private async Task<Dictionary<Guid, string>> FolderPathLookupAsync(
+        List<ContextFile> files,
+        CancellationToken ct)
+    {
+        var folderIds = files
+            .Where(x => x.FolderId is not null)
+            .Select(x => x.FolderId!.Value)
+            .Distinct()
+            .ToList();
+
+        return await context.ContextFolders
+            .AsNoTracking()
+            .Where(x => folderIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, x => x.Path, ct);
+    }
+
+    private static string BuildPath(
+        ContextFile file,
+        Dictionary<Guid, string> folders)
+    {
+        var folder = file.FolderId is not null && folders.TryGetValue(file.FolderId.Value, out var path)
+            ? path
+            : string.Empty;
+
+        return $"{folder}/{file.Name}".TrimStart('/');
     }
 }

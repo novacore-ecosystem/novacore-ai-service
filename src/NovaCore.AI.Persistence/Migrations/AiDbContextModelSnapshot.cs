@@ -23,6 +23,117 @@ namespace NovaCore.AI.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("NovaCore.AI.Domain.Composition.ContextAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Application")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("application");
+
+                    b.Property<Guid>("ConfigurationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("configuration_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Feature")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("feature");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<int?>("MaxTokens")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_tokens");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_context_assignments");
+
+                    b.HasIndex("ConfigurationId")
+                        .HasDatabaseName("ix_context_assignments_configuration_id");
+
+                    b.HasIndex("Application", "Feature")
+                        .IsUnique()
+                        .HasDatabaseName("ix_context_assignments_application_feature");
+
+                    b.ToTable("context_assignments", (string)null);
+                });
+
+            modelBuilder.Entity("NovaCore.AI.Domain.Composition.ContextConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_context_configurations");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_context_configurations_name");
+
+                    b.ToTable("context_configurations", (string)null);
+                });
+
             modelBuilder.Entity("NovaCore.AI.Domain.Context.ContextAuditEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -524,6 +635,49 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasName("pk_tenant_model_settings");
 
                     b.ToTable("tenant_model_settings", (string)null);
+                });
+
+            modelBuilder.Entity("NovaCore.AI.Domain.Composition.ContextAssignment", b =>
+                {
+                    b.HasOne("NovaCore.AI.Domain.Composition.ContextConfiguration", null)
+                        .WithMany()
+                        .HasForeignKey("ConfigurationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_context_assignments_context_configurations_configuration_id");
+                });
+
+            modelBuilder.Entity("NovaCore.AI.Domain.Composition.ContextConfiguration", b =>
+                {
+                    b.OwnsMany("NovaCore.AI.Domain.Composition.ContextSelector", "Selectors", b1 =>
+                        {
+                            b1.Property<Guid>("ContextConfigurationId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<bool>("IncludeSubfolders");
+
+                            b1.Property<string>("Key");
+
+                            b1.Property<string>("Kind")
+                                .IsRequired();
+
+                            b1.Property<Guid?>("TargetId");
+
+                            b1.HasKey("ContextConfigurationId", "__synthesizedOrdinal")
+                                .HasName("pk_context_configurations");
+
+                            b1.ToTable("context_configurations");
+
+                            b1.ToJson("selectors");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ContextConfigurationId")
+                                .HasConstraintName("fk_context_configurations_context_configurations_context_config");
+                        });
+
+                    b.Navigation("Selectors");
                 });
 #pragma warning restore 612, 618
         }
