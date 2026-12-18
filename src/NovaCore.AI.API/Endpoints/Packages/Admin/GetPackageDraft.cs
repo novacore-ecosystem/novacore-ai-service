@@ -1,0 +1,26 @@
+using NovaCore.AI.Application.Packages;
+
+namespace NovaCore.AI.API.Endpoints.Packages.Admin;
+
+public sealed class GetPackageDraftEndpoint : ICarterModule
+{
+    public void AddRoutes(IEndpointRouteBuilder app)
+    {
+        app
+            .MapGet(
+                "/admin/packages/drafts/{id:guid}",
+                async (
+                    [FromRoute] Guid id,
+                    [FromServices] PackageDraftService service,
+                    CancellationToken ct = default) =>
+                {
+                    var item = await service.GetAsync(id, ct);
+                    return ApiResponse<PackageDraftDto>.Ok(PackageDraftDto.From(item));
+                })
+            .WithTags("Packages (Admin)")
+            .RequirePermissions(AiPermissions.Package.View)
+            .WithSummary("AI_GetPackageDraft")
+            .WithDisplayName("Get Package Draft API")
+            .Produces<ApiResponse<PackageDraftDto>>();
+    }
+}
