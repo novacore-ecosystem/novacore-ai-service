@@ -8,8 +8,10 @@ using MongoDB.Driver;
 using NovaCore.AI.Application.Abstractions.Composition;
 using NovaCore.AI.Application.Abstractions.Context;
 using NovaCore.AI.Application.Abstractions.Models;
+using NovaCore.AI.Application.Abstractions.Packages;
 using NovaCore.AI.Persistence.Contexts.Context;
 using NovaCore.AI.Persistence.Contexts.Models;
+using NovaCore.AI.Persistence.Contexts.Packages;
 using NovaCore.AI.Persistence.Engine.UnitOfWork;
 using NovaCore.AI.Persistence.Mongo;
 using NovaCore.AI.Persistence.Mongo.Stores;
@@ -47,6 +49,8 @@ public static class DependencyInjection
         services.TryAddScoped<ITenantModelConfigStore, TenantModelConfigStore>();
         services.TryAddScoped<IContextStore, ContextStore>();
         services.TryAddScoped<IContextConfigStore, ContextConfigStore>();
+        services.TryAddScoped<IPackageDraftStore, PackageDraftStore>();
+        services.TryAddScoped<IMarketplaceStore, MarketplaceStore>();
 
         return services;
     }

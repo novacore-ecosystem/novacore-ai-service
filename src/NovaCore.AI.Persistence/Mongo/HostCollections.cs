@@ -9,4 +9,8 @@ public static class HostCollections
     public const string Models = "ai_models";
     /// <summary>Platform default model settings</summary>
     public const string PlatformSettings = "ai_platform_settings";
+    /// <summary>Shared marketplace packages</summary>
+    public const string Packages = "ai_packages";
+    /// <summary>Immutable package versions</summary>
+    public const string PackageVersions = "ai_package_versions";
 }

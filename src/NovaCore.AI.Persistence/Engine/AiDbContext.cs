@@ -1,5 +1,6 @@
 using NovaCore.AI.Domain.Composition;
 using NovaCore.AI.Domain.Context;
+using NovaCore.AI.Domain.Packages;
 using NovaCore.BuildingBlock.Persistence.Ef.DbContext;
 
 namespace NovaCore.AI.Persistence.Engine;
@@ -16,4 +17,5 @@ public sealed class AiDbContext(DbContextOptions<AiDbContext> options)
     public DbSet<ContextAuditEntry> ContextAuditEntries { get; set; } = null!;
     public DbSet<ContextConfiguration> ContextConfigurations { get; set; } = null!;
     public DbSet<ContextAssignment> ContextAssignments { get; set; } = null!;
+    public DbSet<ContextPackageDraft> ContextPackageDrafts { get; set; } = null!;
 }
