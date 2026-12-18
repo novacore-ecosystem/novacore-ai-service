@@ -14,11 +14,14 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
     private readonly AmazonS3Client _internal;
     private readonly AmazonS3Client _signer;
     private readonly string _bucket;
+    private readonly Protocol _protocol;
 
     public S3ObjectStorage(IOptions<StorageOptions> options)
     {
         var settings = options.Value;
         _bucket = settings.Bucket;
+        var signingEndpoint = string.IsNullOrWhiteSpace(settings.PublicEndpoint) ? settings.Endpoint : settings.PublicEndpoint;
+        _protocol = signingEndpoint.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? Protocol.HTTP : Protocol.HTTPS;
         _internal = Create(settings, settings.Endpoint);
         _signer = Create(
             settings,
@@ -99,6 +102,7 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
             Key = key,
             Verb = HttpVerb.PUT,
             Expires = expires,
+            Protocol = _protocol,
             ContentType = contentType,
         };
         var url = await _signer.GetPreSignedURLAsync(request);
@@ -126,6 +130,7 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
             Key = key,
             Verb = HttpVerb.GET,
             Expires = expires,
+            Protocol = _protocol,
         };
         request.ResponseHeaderOverrides.ContentDisposition = $"attachment; filename=\"{safeName}\"";
         var url = await _signer.GetPreSignedURLAsync(request);
