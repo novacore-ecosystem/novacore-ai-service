@@ -15,7 +15,7 @@ A centralized AI platform for NovaCore, providing AI model management, intellige
 ## Local development
 1. Start dependencies: `docker compose -f deploy/local/docker-compose.yml up -d` (PostgreSQL, MongoDB, MinIO).
 2. Apply schema, bucket and seed: `dotnet run --project src/NovaCore.AI.DbMigrator`.
-3. Run the API: `dotnet run --project src/NovaCore.AI.API` (Swagger under `/api/ai/swagger`).
+3. Run the API: `dotnet run --project src/NovaCore.AI.API` (Swagger route prefix `/api/ai`).
 4. Tests: `dotnet test NovaCore.AI.slnx`. Integration tests use the local PostgreSQL, MongoDB and MinIO with their own database and bucket per run.
 
 Secrets (`AiCredentials:EncryptionKey`, provider keys, JWT key) come from Vault or `appsettings.Development.secret.json`; development defaults are in `appsettings.Development.json`.
