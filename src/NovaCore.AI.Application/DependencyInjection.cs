@@ -33,6 +33,8 @@ public static class DependencyInjection
         services.AddScoped<PackageDraftService>();
         services.AddScoped<PackagePublishService>();
         services.AddScoped<MarketplaceService>();
+        services.AddScoped<AccessRequestService>();
+        services.AddScoped<PackageImportService>();
         services.AddScoped<IContextComposer, ContextComposer>();
         services.AddSingleton<ITokenEstimator, CharacterTokenEstimator>();
         services.AddSingleton<IContextTrimStrategy, WholeFileTrimStrategy>();
