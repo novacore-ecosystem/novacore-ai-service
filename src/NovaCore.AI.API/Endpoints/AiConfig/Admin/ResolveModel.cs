@@ -8,28 +8,40 @@ public sealed record ResolveModelRequest(
 
 public sealed class ResolveModelEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Resolve Model API",
+        "",
+        "## User story",
+        "As a tenant admin, I preview which model and credential a feature would use.",
+        "",
+        "## Notes",
+        "- Nothing is executed or billed.",
+        "",
+        "## Values",
+        "- `required`: comma separated flags, e.g. `Chat, Vision`",
+        "- `tier`: `Economy` | `Standard` | `Advanced` | `Premium`",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPost(
-                "/admin/ai-config/resolve",
-                async (
-                    [FromBody] ResolveModelRequest request,
-                    [FromServices] IModelResolver resolver,
-                    CancellationToken ct = default) =>
-                {
-                    var modelRequest = new ModelRequest(
-                        request.Application,
-                        request.Feature,
-                        request.Required ?? ModelCapabilities.Chat,
-                        request.Tier);
-                    var resolved = await resolver.ResolveAsync(modelRequest, ct);
-                    return ApiResponse<ResolvedModel>.Ok(resolved);
-                })
-            .WithTags("AiConfig (Admin)")
-            .RequirePermissions(AiPermissions.Config.View)
-            .WithSummary("AI_ResolveModel")
-            .WithDisplayName("Resolve Model API")
-            .Produces<ApiResponse<ResolvedModel>>();
+        app.MapPost("/admin/ai-config/resolve", async (
+            [FromBody] ResolveModelRequest request,
+            [FromServices] IModelResolver resolver,
+            CancellationToken ct = default) =>
+        {
+            var modelRequest = new ModelRequest(
+                request.Application,
+                request.Feature,
+                request.Required ?? ModelCapabilities.Chat,
+                request.Tier);
+            var resolved = await resolver.ResolveAsync(modelRequest, ct);
+            return ApiResponse<ResolvedModel>.Ok(resolved);
+        })
+        .WithTags("AiConfig (Admin)")
+        .RequirePermissions(AiPermissions.Config.View)
+        .WithSummary("AI_ResolveModel")
+        .WithDisplayName("Resolve Model API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<ResolvedModel>>();
     }
 }

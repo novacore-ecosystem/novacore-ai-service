@@ -11,30 +11,40 @@ public sealed record ComposeContextRequest(
 
 public sealed class ComposeContextEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Compose Context API",
+        "",
+        "## User story",
+        "As a backend service, I get the ready context text of an application feature to use in my own prompt.",
+        "",
+        "## Notes",
+        "- Internal endpoint; needs `ai:execute`.",
+        "- Returns null data when no configuration is assigned to the application and feature. A `*` assignment matches any feature.",
+        "- `fromCache` tells whether the composed text came from cache; any file or configuration change produces a fresh result.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPost(
-                "/internal/ai/context/compose",
-                async (
-                    [FromBody] ComposeContextRequest request,
-                    [FromServices] IContextComposer composer,
-                    [FromServices] ICurrentUserService user,
-                    CancellationToken ct = default) =>
-                {
-                    PermissionGuard.Ensure(user, AiPermissions.Context.View);
+        app.MapPost("/internal/ai/context/compose", async (
+            [FromBody] ComposeContextRequest request,
+            [FromServices] IContextComposer composer,
+            [FromServices] ICurrentUserService user,
+            CancellationToken ct = default) =>
+        {
+            PermissionGuard.Ensure(user, AiPermissions.Context.View);
 
-                    var composed = await composer.ComposeAsync(
-                        request.Application,
-                        request.Feature,
-                        request.MaxTokens,
-                        ct);
-                    return ApiResponse<ComposedContext?>.Ok(composed);
-                })
-            .WithTags("AI Execution")
-            .RequireAuthorization()
-            .WithSummary("AI_ComposeContext")
-            .WithDisplayName("Compose Context API")
-            .Produces<ApiResponse<ComposedContext?>>();
+            var composed = await composer.ComposeAsync(
+                request.Application,
+                request.Feature,
+                request.MaxTokens,
+                ct);
+            return ApiResponse<ComposedContext?>.Ok(composed);
+        })
+        .WithTags("AI Execution")
+        .RequireAuthorization()
+        .WithSummary("AI_ComposeContext")
+        .WithDisplayName("Compose Context API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<ComposedContext?>>();
     }
 }

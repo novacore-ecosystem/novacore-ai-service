@@ -11,29 +11,42 @@ public sealed record SetTenantDefaultsRequest(
 
 public sealed class SetTenantDefaultsEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Set Tenant Defaults API",
+        "",
+        "## User story",
+        "As a tenant admin, I choose the default model or tier for my tenant.",
+        "",
+        "## Notes",
+        "- Send either `provider` and `model`, or `tier`.",
+        "- `credentialSource` `Tenant` requires a stored credential for the provider.",
+        "",
+        "## Values",
+        "- `credentialSource`: `Platform` | `Tenant`",
+        "- `tier`: `Economy` | `Standard` | `Advanced` | `Premium`",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPut(
-                "/admin/ai-config/defaults",
-                async (
-                    [FromBody] SetTenantDefaultsRequest request,
-                    [FromServices] TenantModelConfigService service,
-                    CancellationToken ct = default) =>
-                {
-                    await service.SetDefaultsAsync(
-                        request.Provider,
-                        request.Model,
-                        request.CredentialSource,
-                        request.Tier,
-                        ct);
-                    var settings = await service.GetDefaultsAsync(ct);
-                    return ApiResponse<TenantDefaultsDto>.Ok(TenantDefaultsDto.From(settings));
-                })
-            .WithTags("AiConfig (Admin)")
-            .RequirePermissions(AiPermissions.Config.Manage)
-            .WithSummary("AI_SetTenantDefaults")
-            .WithDisplayName("Set Tenant Defaults API")
-            .Produces<ApiResponse<TenantDefaultsDto>>();
+        app.MapPut("/admin/ai-config/defaults", async (
+            [FromBody] SetTenantDefaultsRequest request,
+            [FromServices] TenantModelConfigService service,
+            CancellationToken ct = default) =>
+        {
+            await service.SetDefaultsAsync(
+                request.Provider,
+                request.Model,
+                request.CredentialSource,
+                request.Tier,
+                ct);
+            var settings = await service.GetDefaultsAsync(ct);
+            return ApiResponse<TenantDefaultsDto>.Ok(TenantDefaultsDto.From(settings));
+        })
+        .WithTags("AiConfig (Admin)")
+        .RequirePermissions(AiPermissions.Config.Manage)
+        .WithSummary("AI_SetTenantDefaults")
+        .WithDisplayName("Set Tenant Defaults API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<TenantDefaultsDto>>();
     }
 }

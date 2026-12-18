@@ -24,23 +24,32 @@ public sealed record PackageDraftRequest(
 
 public sealed class CreatePackageDraftEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Create Package Draft API",
+        "",
+        "## User story",
+        "As a publisher, I start a package from files of my context.",
+        "",
+        "## Notes",
+        "- Files must be active and have content. At most 200 files. `coverUrl` must be https.",
+        "- A draft stays private until published.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPost(
-                "/admin/packages/drafts",
-                async (
-                    [FromBody] PackageDraftRequest request,
-                    [FromServices] PackageDraftService service,
-                    CancellationToken ct = default) =>
-                {
-                    var item = await service.CreateAsync(request.ToInput(), ct);
-                    return ApiResponse<PackageDraftDto>.Ok(PackageDraftDto.From(item));
-                })
-            .WithTags("Packages (Admin)")
-            .RequirePermissions(AiPermissions.Package.Manage)
-            .WithSummary("AI_CreatePackageDraft")
-            .WithDisplayName("Create Package Draft API")
-            .Produces<ApiResponse<PackageDraftDto>>();
+        app.MapPost("/admin/packages/drafts", async (
+            [FromBody] PackageDraftRequest request,
+            [FromServices] PackageDraftService service,
+            CancellationToken ct = default) =>
+        {
+            var item = await service.CreateAsync(request.ToInput(), ct);
+            return ApiResponse<PackageDraftDto>.Ok(PackageDraftDto.From(item));
+        })
+        .WithTags("Packages (Admin)")
+        .RequirePermissions(AiPermissions.Package.Manage)
+        .WithSummary("AI_CreatePackageDraft")
+        .WithDisplayName("Create Package Draft API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<PackageDraftDto>>();
     }
 }
