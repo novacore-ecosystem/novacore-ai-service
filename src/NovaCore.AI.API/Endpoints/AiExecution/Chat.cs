@@ -10,7 +10,8 @@ public sealed record ChatRequest(
     ModelTier? Tier,
     ModelCapabilities? Required,
     int? MaxOutputTokens,
-    double? Temperature);
+    double? Temperature,
+    bool? UseContext);
 
 public sealed class ChatEndpoint : ICarterModule
 {
@@ -34,7 +35,8 @@ public sealed class ChatEndpoint : ICarterModule
                         request.Tier,
                         request.Required ?? ModelCapabilities.Chat,
                         request.MaxOutputTokens,
-                        request.Temperature);
+                        request.Temperature,
+                        request.UseContext ?? false);
                     var result = await execution.ChatAsync(chat, ct);
                     return ApiResponse<AiChatResult>.Ok(result);
                 })
