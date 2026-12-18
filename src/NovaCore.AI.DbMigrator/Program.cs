@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 
 using NovaCore.AI.DbMigrator.Hosting;
 using NovaCore.AI.DbMigrator.Seeders.Models.Processors.DefaultCatalog;
+using NovaCore.AI.Infrastructure.Storage;
 using NovaCore.AI.Infrastructure.Tenancy;
 using NovaCore.AI.Persistence.Engine;
 using NovaCore.AI.Persistence.Mongo;
@@ -34,6 +35,10 @@ services.AddMigration(
         await context.Services
             .GetRequiredService<HostMongoInitializer>()
             .EnsureIndexesAsync(ct);
+
+        var storage = context.Services.GetService<S3ObjectStorage>();
+        if (storage is not null)
+            await storage.EnsureBucketAsync(ct);
 
         await using var scope = context.Services.CreateAsyncScope();
         await scope.ServiceProvider
