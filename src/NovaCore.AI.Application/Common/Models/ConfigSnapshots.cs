@@ -1,4 +1,4 @@
-namespace NovaCore.AI.Application.Models.Resolution;
+namespace NovaCore.AI.Application.Common.Models;
 
 public sealed record ModelInfo(
     string Id,

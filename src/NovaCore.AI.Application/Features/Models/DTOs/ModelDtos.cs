@@ -1,4 +1,4 @@
-namespace NovaCore.AI.Application.Models.Dtos;
+namespace NovaCore.AI.Application.Features.Models.DTOs;
 
 public sealed record ModelDto(
     string Id,

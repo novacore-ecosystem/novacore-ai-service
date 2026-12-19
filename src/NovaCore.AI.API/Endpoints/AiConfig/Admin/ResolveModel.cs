@@ -1,3 +1,4 @@
+using NovaCore.AI.Application.Features.Models.Queries.ResolveModel;
 namespace NovaCore.AI.API.Endpoints.AiConfig.Admin;
 
 public sealed record ResolveModelRequest(
@@ -26,7 +27,7 @@ public sealed class ResolveModelEndpoint : ICarterModule
     {
         app.MapPost("/admin/ai-config/resolve", async (
             [FromBody] ResolveModelRequest request,
-            [FromServices] IModelResolver resolver,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
             var modelRequest = new ModelRequest(
@@ -34,7 +35,8 @@ public sealed class ResolveModelEndpoint : ICarterModule
                 request.Feature,
                 request.Required ?? ModelCapabilities.Chat,
                 request.Tier);
-            var resolved = await resolver.ResolveAsync(modelRequest, ct);
+            var query = new ResolveModelQuery(modelRequest);
+            var resolved = await sender.Send(query, ct);
             return ApiResponse<ResolvedModel>.Ok(resolved);
         })
         .WithTags("AiConfig (Admin)")

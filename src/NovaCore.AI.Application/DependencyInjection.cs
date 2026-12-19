@@ -4,11 +4,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using NovaCore.AI.Application.Abstractions.Composition;
 using NovaCore.AI.Application.Composition;
 using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Models.Catalog;
-using NovaCore.AI.Application.Models.Configuration;
-using NovaCore.AI.Application.Models.Execution;
-using NovaCore.AI.Application.Models.Resolution;
+using NovaCore.AI.Application.Common.Models;
+using NovaCore.AI.Application.Features.Models.Common;
 using NovaCore.AI.Application.Packages;
+using NovaCore.BuildingBlock.Application;
 
 namespace NovaCore.AI.Application;
 
@@ -23,6 +22,11 @@ public static class DependencyInjection
         this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
+
+        var assembly = typeof(DependencyInjection).Assembly;
+        services.AddMediatR(c => c.RegisterServicesFromAssembly(assembly));
+        services.AddValidatorsFromAssembly(assembly);
+        services.AddApplicationBehaviors();
 
         services.AddScoped<ContextAuditor>();
         services.AddScoped<ContextFolderService>();
@@ -41,9 +45,7 @@ public static class DependencyInjection
 
         services.AddScoped<ModelConfigCache>();
         services.AddScoped<IModelResolver, ModelResolver>();
-        services.AddScoped<IAiExecutionService, AiExecutionService>();
-        services.AddScoped<ModelCatalogService>();
-        services.AddScoped<TenantModelConfigService>();
+        services.AddScoped<ModelCatalogGuard>();
 
         return services;
     }

@@ -1,6 +1,6 @@
 using NovaCore.AI.Application.Abstractions.Models;
 using NovaCore.AI.Application.Abstractions.Tenancy;
-using NovaCore.AI.Application.Models.Resolution;
+using NovaCore.AI.Application.Common.Models;
 using NovaCore.AI.Domain.Models;
 using NovaCore.AI.Domain.Models.Documents;
 using NovaCore.AI.Domain.Models.Enums;

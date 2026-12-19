@@ -1,4 +1,4 @@
-namespace NovaCore.AI.Application.Models.Resolution;
+namespace NovaCore.AI.Application.Common.Models;
 
 /// <summary>
 /// The one place that picks a provider and model

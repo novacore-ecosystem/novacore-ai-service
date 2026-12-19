@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Configuration;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.Commands.SetCredential;
+using NovaCore.AI.Application.Features.Models.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.AiConfig.Admin;
 
@@ -28,14 +28,14 @@ public sealed class SetCredentialEndpoint : ICarterModule
         app.MapPut("/admin/ai-config/credentials/{provider}", async (
             [FromRoute] string provider,
             [FromBody] SetCredentialRequest request,
-            [FromServices] TenantModelConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.SetCredentialAsync(
+            var command = new SetCredentialCommand(
                 provider,
                 request.Secret,
-                request.BaseUrl,
-                ct);
+                request.BaseUrl);
+            var item = await sender.Send(command, ct);
             return ApiResponse<CredentialDto>.Ok(CredentialDto.From(item));
         })
         .WithTags("AiConfig (Admin)")

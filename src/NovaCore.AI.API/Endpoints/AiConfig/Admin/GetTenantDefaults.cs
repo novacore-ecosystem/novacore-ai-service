@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Configuration;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.DTOs;
+using NovaCore.AI.Application.Features.Models.Queries.GetTenantDefaults;
 
 namespace NovaCore.AI.API.Endpoints.AiConfig.Admin;
 
@@ -18,10 +18,11 @@ public sealed class GetTenantDefaultsEndpoint : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapGet("/admin/ai-config/defaults", async (
-            [FromServices] TenantModelConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var settings = await service.GetDefaultsAsync(ct);
+            var query = new GetTenantDefaultsQuery();
+            var settings = await sender.Send(query, ct);
             return ApiResponse<TenantDefaultsDto>.Ok(TenantDefaultsDto.From(settings));
         })
         .WithTags("AiConfig (Admin)")

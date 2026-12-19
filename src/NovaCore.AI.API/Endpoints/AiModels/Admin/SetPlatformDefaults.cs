@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Catalog;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.Commands.SetPlatformDefaults;
+using NovaCore.AI.Application.Features.Models.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.AiModels.Admin;
 
@@ -26,14 +26,13 @@ public sealed class SetPlatformDefaultsEndpoint : ICarterModule
     {
         app.MapPut("/admin/ai-models/platform-defaults", async (
             [FromBody] SetPlatformDefaultsRequest request,
-            [FromServices] ModelCatalogService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await service.SetPlatformDefaultsAsync(
+            var command = new SetPlatformDefaultsCommand(
                 request.DefaultModelId,
-                request.TierModels ?? [],
-                ct);
-            var settings = await service.GetPlatformSettingsAsync(ct);
+                request.TierModels ?? []);
+            var settings = await sender.Send(command, ct);
             return ApiResponse<PlatformDefaultsDto>.Ok(PlatformDefaultsDto.From(settings));
         })
         .WithTags("AiModels (Admin)")

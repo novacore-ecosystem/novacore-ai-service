@@ -1,4 +1,6 @@
+using NovaCore.AI.Application.Features.Execution.DTOs;
 using NovaCore.AI.API.Security;
+using NovaCore.AI.Application.Features.Execution.Commands.Chat;
 using NovaCore.BuildingBlock.Application.Abstractions.Services;
 
 namespace NovaCore.AI.API.Endpoints.AiExecution;
@@ -37,13 +39,13 @@ public sealed class ChatEndpoint : ICarterModule
     {
         app.MapPost("/internal/ai/chat", async (
             [FromBody] ChatRequest request,
-            [FromServices] IAiExecutionService execution,
+            [FromServices] ISender sender,
             [FromServices] ICurrentUserService user,
             CancellationToken ct = default) =>
         {
             PermissionGuard.Ensure(user, AiPermissions.Execution.Execute);
 
-            var chat = new AiChatRequest(
+            var chat = new ChatCommand(
                 request.Application,
                 request.Feature,
                 request.Messages,
@@ -52,14 +54,14 @@ public sealed class ChatEndpoint : ICarterModule
                 request.MaxOutputTokens,
                 request.Temperature,
                 request.UseContext ?? false);
-            var result = await execution.ChatAsync(chat, ct);
-            return ApiResponse<AiChatResult>.Ok(result);
+            var result = await sender.Send(chat, ct);
+            return ApiResponse<ChatResult>.Ok(result);
         })
         .WithTags("AI Execution")
         .RequireAuthorization()
         .WithSummary("AI_Chat")
         .WithDisplayName("Chat API")
         .WithDescription(API_DESC.JoinToString("\n"))
-        .Produces<ApiResponse<AiChatResult>>();
+        .Produces<ApiResponse<ChatResult>>();
     }
 }

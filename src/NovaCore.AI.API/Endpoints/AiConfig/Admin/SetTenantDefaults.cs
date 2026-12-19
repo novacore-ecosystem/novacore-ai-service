@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Configuration;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.Commands.SetTenantDefaults;
+using NovaCore.AI.Application.Features.Models.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.AiConfig.Admin;
 
@@ -30,16 +30,15 @@ public sealed class SetTenantDefaultsEndpoint : ICarterModule
     {
         app.MapPut("/admin/ai-config/defaults", async (
             [FromBody] SetTenantDefaultsRequest request,
-            [FromServices] TenantModelConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await service.SetDefaultsAsync(
+            var command = new SetTenantDefaultsCommand(
                 request.Provider,
                 request.Model,
                 request.CredentialSource,
-                request.Tier,
-                ct);
-            var settings = await service.GetDefaultsAsync(ct);
+                request.Tier);
+            var settings = await sender.Send(command, ct);
             return ApiResponse<TenantDefaultsDto>.Ok(TenantDefaultsDto.From(settings));
         })
         .WithTags("AiConfig (Admin)")

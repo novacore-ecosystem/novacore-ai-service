@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Configuration;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.Commands.SetOverride;
+using NovaCore.AI.Application.Features.Models.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.AiConfig.Admin;
 
@@ -31,17 +31,17 @@ public sealed class SetOverrideEndpoint : ICarterModule
     {
         app.MapPut("/admin/ai-config/overrides", async (
             [FromBody] SetOverrideRequest request,
-            [FromServices] TenantModelConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.SetOverrideAsync(
+            var command = new SetOverrideCommand(
                 request.Application,
                 request.Feature,
                 request.Provider,
                 request.Model,
                 request.CredentialSource,
-                request.Tier,
-                ct);
+                request.Tier);
+            var item = await sender.Send(command, ct);
             return ApiResponse<FunctionOverrideDto>.Ok(FunctionOverrideDto.From(item));
         })
         .WithTags("AiConfig (Admin)")

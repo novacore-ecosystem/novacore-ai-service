@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Catalog;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.Commands.SetModelEnabled;
+using NovaCore.AI.Application.Features.Models.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.AiModels.Admin;
 
@@ -23,11 +23,12 @@ public sealed class SetModelEnabledEndpoint : ICarterModule
             [FromRoute] string provider,
             [FromRoute] string model,
             [FromBody] SetModelEnabledRequest request,
-            [FromServices] ModelCatalogService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
             var id = ModelDefinition.BuildId(provider, model);
-            await service.SetEnabledAsync(id, request.Enabled, ct);
+            var command = new SetModelEnabledCommand(id, request.Enabled);
+            await sender.Send(command, ct);
             return ApiResponse<bool>.Ok(request.Enabled);
         })
         .WithTags("AiModels (Admin)")

@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Configuration;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.DTOs;
+using NovaCore.AI.Application.Features.Models.Queries.ListCredentials;
 
 namespace NovaCore.AI.API.Endpoints.AiConfig.Admin;
 
@@ -18,10 +18,11 @@ public sealed class ListCredentialsEndpoint : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapGet("/admin/ai-config/credentials", async (
-            [FromServices] TenantModelConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var items = await service.ListCredentialsAsync(ct);
+            var query = new ListCredentialsQuery();
+            var items = await sender.Send(query, ct);
             var dtos = items.Select(CredentialDto.From).ToArray();
             return ApiResponse<CredentialDto[]>.Ok(dtos);
         })

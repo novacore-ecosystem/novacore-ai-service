@@ -1,7 +1,7 @@
 using NovaCore.AI.Application.Abstractions.Tenancy;
 using NovaCore.BuildingBlock.Caching;
 
-namespace NovaCore.AI.Application.Models.Resolution;
+namespace NovaCore.AI.Application.Common.Models;
 
 /// <summary>
 /// Caches the configuration a resolution reads, per tenant and for the platform

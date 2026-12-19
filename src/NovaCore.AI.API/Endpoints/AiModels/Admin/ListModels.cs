@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Catalog;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.DTOs;
+using NovaCore.AI.Application.Features.Models.Queries.ListModels;
 
 namespace NovaCore.AI.API.Endpoints.AiModels.Admin;
 
@@ -19,10 +19,11 @@ public sealed class ListModelsEndpoint : ICarterModule
     {
         app.MapGet("/admin/ai-models", async (
             [FromQuery] bool? enabledOnly,
-            [FromServices] ModelCatalogService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var models = await service.ListAsync(enabledOnly ?? false, ct);
+            var query = new ListModelsQuery(enabledOnly ?? false);
+            var models = await sender.Send(query, ct);
             var items = models.Select(ModelDto.From).ToArray();
             return ApiResponse<ModelDto[]>.Ok(items);
         })

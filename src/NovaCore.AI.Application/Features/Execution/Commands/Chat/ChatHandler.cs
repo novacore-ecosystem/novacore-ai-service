@@ -1,15 +1,18 @@
-namespace NovaCore.AI.Application.Models.Execution;
+using NovaCore.AI.Application.Features.Execution.DTOs;
+using NovaCore.AI.Application.Common.Models;
 
-public sealed class AiExecutionService(
+namespace NovaCore.AI.Application.Features.Execution.Commands.Chat;
+
+public sealed class ChatHandler(
     IModelResolver resolver,
     IEnumerable<IAiProvider> providers,
     IPlatformCredentials platformCredentials,
     ITenantModelConfigStore tenantStore,
     ISecretProtector protector,
-    IContextComposer composer) : IAiExecutionService
+    IContextComposer composer) : ICommandHandler<ChatCommand, ChatResult>
 {
-    public async Task<AiChatResult> ChatAsync(
-        AiChatRequest request,
+    public async Task<ChatResult> Handle(
+        ChatCommand request,
         CancellationToken ct = default)
     {
         if (request.Messages.Count == 0)
@@ -39,7 +42,7 @@ public sealed class AiExecutionService(
             access,
             ct);
 
-        return new AiChatResult(
+        return new ChatResult(
             response.Content,
             response.InputTokens,
             response.OutputTokens,
@@ -48,7 +51,7 @@ public sealed class AiExecutionService(
     }
 
     private async Task<(IReadOnlyList<AiMessage>, ContextUsage?)> WithContextAsync(
-        AiChatRequest request,
+        ChatCommand request,
         CancellationToken ct)
     {
         if (!request.UseContext)

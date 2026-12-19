@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Configuration;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.Commands.RemoveOverride;
+using NovaCore.AI.Application.Features.Models.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.AiConfig.Admin;
 
@@ -16,10 +16,11 @@ public sealed class RemoveOverrideEndpoint : ICarterModule
     {
         app.MapDelete("/admin/ai-config/overrides/{id:guid}", async (
             [FromRoute] Guid id,
-            [FromServices] TenantModelConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await service.RemoveOverrideAsync(id, ct);
+            var command = new RemoveOverrideCommand(id);
+            await sender.Send(command, ct);
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("AiConfig (Admin)")

@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Configuration;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.DTOs;
+using NovaCore.AI.Application.Features.Models.Queries.ListOverrides;
 
 namespace NovaCore.AI.API.Endpoints.AiConfig.Admin;
 
@@ -15,10 +15,11 @@ public sealed class ListOverridesEndpoint : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapGet("/admin/ai-config/overrides", async (
-            [FromServices] TenantModelConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var items = await service.ListOverridesAsync(ct);
+            var query = new ListOverridesQuery();
+            var items = await sender.Send(query, ct);
             var dtos = items.Select(FunctionOverrideDto.From).ToArray();
             return ApiResponse<FunctionOverrideDto[]>.Ok(dtos);
         })

@@ -1,5 +1,5 @@
-using NovaCore.AI.Application.Models.Catalog;
-using NovaCore.AI.Application.Models.Dtos;
+using NovaCore.AI.Application.Features.Models.Commands.UpsertModel;
+using NovaCore.AI.Application.Features.Models.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.AiModels.Admin;
 
@@ -35,24 +35,21 @@ public sealed class UpsertModelEndpoint : ICarterModule
     {
         app.MapPut("/admin/ai-models", async (
             [FromBody] UpsertModelRequest request,
-            [FromServices] ModelCatalogService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var model = new ModelDefinition
-            {
-                Id = ModelDefinition.BuildId(request.Provider, request.Model),
-                Provider = request.Provider.Trim().ToLowerInvariant(),
-                Model = request.Model.Trim(),
-                DisplayName = request.DisplayName,
-                Tier = request.Tier,
-                Capabilities = request.Capabilities,
-                ContextWindow = request.ContextWindow,
-                MaxOutputTokens = request.MaxOutputTokens,
-                InputPricePerMillion = request.InputPricePerMillion,
-                OutputPricePerMillion = request.OutputPricePerMillion,
-                Enabled = request.Enabled,
-            };
-            await service.UpsertAsync(model, ct);
+            var command = new UpsertModelCommand(
+                request.Provider,
+                request.Model,
+                request.DisplayName,
+                request.Tier,
+                request.Capabilities,
+                request.ContextWindow,
+                request.MaxOutputTokens,
+                request.InputPricePerMillion,
+                request.OutputPricePerMillion,
+                request.Enabled);
+            var model = await sender.Send(command, ct);
             return ApiResponse<ModelDto>.Ok(ModelDto.From(model));
         })
         .WithTags("AiModels (Admin)")
