@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.RenameFolder;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextFolders.Admin;
 
@@ -22,10 +23,11 @@ public sealed class RenameFolderEndpoint : ICarterModule
         app.MapPut("/admin/context/folders/{id:guid}/name", async (
             [FromRoute] Guid id,
             [FromBody] RenameRequest request,
-            [FromServices] ContextFolderService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var folder = await service.RenameAsync(id, request.Name, ct);
+            var command = new RenameFolderCommand(id, request.Name);
+            var folder = await sender.Send(command, ct);
             return ApiResponse<FolderDto>.Ok(FolderDto.From(folder));
         })
         .WithTags("ContextFolders (Admin)")

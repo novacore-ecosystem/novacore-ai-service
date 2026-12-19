@@ -1,4 +1,4 @@
-using NovaCore.AI.Application.Context;
+using NovaCore.AI.Application.Common.Context;
 
 namespace NovaCore.AI.Infrastructure.Storage;
 

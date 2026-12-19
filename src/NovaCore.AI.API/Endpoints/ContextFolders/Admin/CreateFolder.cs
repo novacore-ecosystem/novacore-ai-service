@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.CreateFolder;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextFolders.Admin;
 
@@ -23,10 +24,11 @@ public sealed class CreateFolderEndpoint : ICarterModule
     {
         app.MapPost("/admin/context/folders", async (
             [FromBody] CreateFolderRequest request,
-            [FromServices] ContextFolderService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var folder = await service.CreateAsync(request.ParentId, request.Name, ct);
+            var command = new CreateFolderCommand(request.ParentId, request.Name);
+            var folder = await sender.Send(command, ct);
             return ApiResponse<FolderDto>.Ok(FolderDto.From(folder));
         })
         .WithTags("ContextFolders (Admin)")

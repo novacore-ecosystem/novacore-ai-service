@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.ClassifyFile;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextFiles.Admin;
 
@@ -24,10 +25,14 @@ public sealed class ClassifyFileEndpoint : ICarterModule
         app.MapPut("/admin/context/files/{id:guid}/classification", async (
             [FromRoute] Guid id,
             [FromBody] ClassifyFileRequest request,
-            [FromServices] ContextFileService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var file = await service.ClassifyAsync(id, request.Category, request.Tags, ct);
+            var command = new ClassifyFileCommand(
+                id,
+                request.Category,
+                request.Tags);
+            var file = await sender.Send(command, ct);
             return ApiResponse<FileDto>.Ok(FileDto.From(file));
         })
         .WithTags("ContextFiles (Admin)")

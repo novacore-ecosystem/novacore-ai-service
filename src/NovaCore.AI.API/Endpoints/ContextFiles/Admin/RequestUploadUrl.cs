@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.RequestUpload;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextFiles.Admin;
 
@@ -32,17 +33,17 @@ public sealed class RequestUploadUrlEndpoint : ICarterModule
         app.MapPost("/admin/context/files/upload-url", async (
             [FromBody] RequestUploadRequest request,
             [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
-            [FromServices] ContextFileService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var input = new UploadInput(
+            var command = new RequestUploadCommand(
                 request.FolderId,
                 request.FileId,
                 request.Name,
                 request.ContentType,
                 request.Size,
                 idempotencyKey);
-            var ticket = await service.RequestUploadAsync(input, ct);
+            var ticket = await sender.Send(command, ct);
             return ApiResponse<UploadTicketDto>.Ok(ticket);
         })
         .WithTags("ContextFiles (Admin)")

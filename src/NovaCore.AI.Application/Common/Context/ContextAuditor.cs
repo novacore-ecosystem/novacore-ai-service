@@ -1,6 +1,6 @@
 using NovaCore.AI.Domain.Context;
 
-namespace NovaCore.AI.Application.Context;
+namespace NovaCore.AI.Application.Common.Context;
 
 /// <summary>
 /// Adds audit entries to the unit of work of the caller

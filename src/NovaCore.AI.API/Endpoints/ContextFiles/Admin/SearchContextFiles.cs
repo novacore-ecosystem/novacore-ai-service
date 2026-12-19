@@ -1,6 +1,7 @@
 using NovaCore.AI.Application.Abstractions.Context;
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.DTOs;
+using NovaCore.AI.Application.Features.Context.Queries.SearchFiles;
 
 namespace NovaCore.AI.API.Endpoints.ContextFiles.Admin;
 
@@ -26,7 +27,7 @@ public sealed class SearchContextFilesEndpoint : ICarterModule
             [FromQuery] string[]? tags,
             [FromQuery] int? page,
             [FromQuery] int? pageSize,
-            [FromServices] ContextFileService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
             var criteria = new ContextSearchCriteria(
@@ -37,7 +38,8 @@ public sealed class SearchContextFilesEndpoint : ICarterModule
                 tags ?? [],
                 page ?? 1,
                 pageSize ?? 20);
-            var result = await service.SearchAsync(criteria, ct);
+            var query = new SearchFilesQuery(criteria);
+            var result = await sender.Send(query, ct);
             var items = result.Items.Select(FileDto.From).ToList();
             return ApiResponse<PaginatedResult<FileDto>>.Ok(
                 PaginatedResult<FileDto>.Create(

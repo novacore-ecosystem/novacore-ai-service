@@ -1,4 +1,4 @@
-namespace NovaCore.AI.Application.Context;
+namespace NovaCore.AI.Application.Common.Context;
 
 /// <summary>
 /// The only place that builds object keys; client text never enters a key

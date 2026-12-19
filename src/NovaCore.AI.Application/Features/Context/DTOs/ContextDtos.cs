@@ -1,7 +1,7 @@
 using NovaCore.AI.Domain.Context;
 using NovaCore.AI.Domain.Context.Enums;
 
-namespace NovaCore.AI.Application.Context.Dtos;
+namespace NovaCore.AI.Application.Features.Context.DTOs;
 
 public sealed record FolderDto(
     Guid Id,

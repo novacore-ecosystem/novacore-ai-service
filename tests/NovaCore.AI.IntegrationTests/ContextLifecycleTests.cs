@@ -1,3 +1,6 @@
+using MediatR;
+using NovaCore.AI.Application.Features.Context.Commands.PurgeDeletedFiles;
+using NovaCore.AI.Application.Features.Context.Commands.PurgeExpiredUploads;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -8,7 +11,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
 using NovaCore.AI.Application.Abstractions.Context;
-using NovaCore.AI.Application.Context;
+using NovaCore.AI.Application.Common.Context;
 
 namespace NovaCore.AI.IntegrationTests;
 
@@ -57,7 +60,7 @@ public sealed class ContextLifecycleTests(ShortLifetimeFactory factory) : IClass
         (await PutAsync(ticket.Url, "data")).IsSuccessStatusCode.ShouldBeTrue();
         await Task.Delay(TimeSpan.FromSeconds(1.5));
 
-        var purged = await Purge(s => s.PurgeExpiredUploadsAsync());
+        var purged = await Purge(s => s.Send(new PurgeExpiredUploadsCommand()));
         var confirm = await client.PostAsync($"/admin/context/files/{ticket.FileId}/versions/{ticket.VersionNo}/confirm", null);
 
         purged.ShouldBeGreaterThanOrEqualTo(1);
@@ -76,7 +79,7 @@ public sealed class ContextLifecycleTests(ShortLifetimeFactory factory) : IClass
 
         await client.DeleteAsync($"/admin/context/files/{ticket.FileId}");
         await Task.Delay(100);
-        var purged = await Purge(s => s.PurgeDeletedFilesAsync());
+        var purged = await Purge(s => s.Send(new PurgeDeletedFilesCommand()));
 
         purged.ShouldBeGreaterThanOrEqualTo(1);
         (await HeadAsync(ticket.FileId)).ShouldBeNull();
@@ -114,11 +117,11 @@ public sealed class ContextLifecycleTests(ShortLifetimeFactory factory) : IClass
         return await http.SendAsync(message);
     }
 
-    private async Task<int> Purge(Func<ContextPurgeService, Task<int>> run)
+    private async Task<int> Purge(Func<ISender, Task<int>> run)
     {
         await using var scope = factory.Services.CreateAsyncScope();
 
-        return await run(scope.ServiceProvider.GetRequiredService<ContextPurgeService>());
+        return await run(scope.ServiceProvider.GetRequiredService<ISender>());
     }
 
     private async Task<StoredObjectInfo?> HeadAsync(Guid fileId)

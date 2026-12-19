@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.BulkMove;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextBulk.Admin;
 
@@ -23,10 +24,13 @@ public sealed class BulkMoveEndpoint : ICarterModule
     {
         app.MapPost("/admin/context/bulk/move", async (
             [FromBody] BulkMoveRequest request,
-            [FromServices] ContextBulkService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var results = await service.MoveAsync(request.Items, request.TargetFolderId, ct);
+            var command = new BulkMoveCommand(
+                request.Items,
+                request.TargetFolderId);
+            var results = await sender.Send(command, ct);
             return ApiResponse<BulkItemResult[]>.Ok(results);
         })
         .WithTags("ContextBulk (Admin)")

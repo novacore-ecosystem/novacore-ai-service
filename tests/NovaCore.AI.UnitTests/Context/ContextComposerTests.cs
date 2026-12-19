@@ -4,7 +4,7 @@ using NovaCore.AI.Application.Abstractions.Composition;
 using NovaCore.AI.Application.Abstractions.Context;
 using NovaCore.AI.Application.Abstractions.Tenancy;
 using NovaCore.AI.Application.Composition;
-using NovaCore.AI.Application.Context;
+using NovaCore.AI.Application.Common.Context;
 using NovaCore.AI.Domain.Composition;
 using NovaCore.AI.Domain.Context;
 using NovaCore.AI.UnitTests.Support;

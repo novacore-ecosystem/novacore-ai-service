@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.DTOs;
+using NovaCore.AI.Application.Features.Context.Queries.GetFolderTree;
 
 namespace NovaCore.AI.API.Endpoints.ContextFolders.Admin;
 
@@ -15,10 +16,11 @@ public sealed class GetContextTreeEndpoint : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapGet("/admin/context/tree", async (
-            [FromServices] ContextFolderService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var tree = await service.GetTreeAsync(ct);
+            var query = new GetFolderTreeQuery();
+            var tree = await sender.Send(query, ct);
             return ApiResponse<List<FolderNodeDto>>.Ok(tree);
         })
         .WithTags("ContextFolders (Admin)")

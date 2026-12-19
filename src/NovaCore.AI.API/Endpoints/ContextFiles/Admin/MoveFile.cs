@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.MoveFile;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextFiles.Admin;
 
@@ -22,10 +23,11 @@ public sealed class MoveFileEndpoint : ICarterModule
         app.MapPut("/admin/context/files/{id:guid}/folder", async (
             [FromRoute] Guid id,
             [FromBody] MoveFileRequest request,
-            [FromServices] ContextFileService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var file = await service.MoveAsync(id, request.TargetFolderId, ct);
+            var command = new MoveFileCommand(id, request.TargetFolderId);
+            var file = await sender.Send(command, ct);
             return ApiResponse<FileDto>.Ok(FileDto.From(file));
         })
         .WithTags("ContextFiles (Admin)")

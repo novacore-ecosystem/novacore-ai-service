@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.MoveFolder;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextFolders.Admin;
 
@@ -22,10 +23,11 @@ public sealed class MoveFolderEndpoint : ICarterModule
         app.MapPut("/admin/context/folders/{id:guid}/parent", async (
             [FromRoute] Guid id,
             [FromBody] MoveRequest request,
-            [FromServices] ContextFolderService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var folder = await service.MoveAsync(id, request.TargetFolderId, ct);
+            var command = new MoveFolderCommand(id, request.TargetFolderId);
+            var folder = await sender.Send(command, ct);
             return ApiResponse<FolderDto>.Ok(FolderDto.From(folder));
         })
         .WithTags("ContextFolders (Admin)")

@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.DTOs;
+using NovaCore.AI.Application.Features.Context.Queries.BrowseFolder;
 
 namespace NovaCore.AI.API.Endpoints.ContextFolders.Admin;
 
@@ -19,10 +20,11 @@ public sealed class BrowseContextEndpoint : ICarterModule
     {
         app.MapGet("/admin/context/browse", async (
             [FromQuery] Guid? folderId,
-            [FromServices] ContextFolderService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var result = await service.BrowseAsync(folderId, ct);
+            var query = new BrowseFolderQuery(folderId);
+            var result = await sender.Send(query, ct);
             return ApiResponse<BrowseDto>.Ok(result);
         })
         .WithTags("ContextFolders (Admin)")

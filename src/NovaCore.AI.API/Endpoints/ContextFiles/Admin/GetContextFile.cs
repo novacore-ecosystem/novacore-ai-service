@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.DTOs;
+using NovaCore.AI.Application.Features.Context.Queries.GetFile;
 
 namespace NovaCore.AI.API.Endpoints.ContextFiles.Admin;
 
@@ -16,10 +17,11 @@ public sealed class GetContextFileEndpoint : ICarterModule
     {
         app.MapGet("/admin/context/files/{id:guid}", async (
             [FromRoute] Guid id,
-            [FromServices] ContextFileService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var file = await service.GetAsync(id, ct);
+            var query = new GetFileQuery(id);
+            var file = await sender.Send(query, ct);
             return ApiResponse<FileDto>.Ok(FileDto.From(file));
         })
         .WithTags("ContextFiles (Admin)")

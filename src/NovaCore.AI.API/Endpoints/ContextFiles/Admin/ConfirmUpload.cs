@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.ConfirmUpload;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextFiles.Admin;
 
@@ -21,10 +22,11 @@ public sealed class ConfirmUploadEndpoint : ICarterModule
         app.MapPost("/admin/context/files/{id:guid}/versions/{versionNo:int}/confirm", async (
             [FromRoute] Guid id,
             [FromRoute] int versionNo,
-            [FromServices] ContextFileService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var file = await service.ConfirmUploadAsync(id, versionNo, ct);
+            var command = new ConfirmUploadCommand(id, versionNo);
+            var file = await sender.Send(command, ct);
             return ApiResponse<FileDto>.Ok(FileDto.From(file));
         })
         .WithTags("ContextFiles (Admin)")

@@ -3,8 +3,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 using NovaCore.AI.Application.Abstractions.Composition;
 using NovaCore.AI.Application.Composition;
-using NovaCore.AI.Application.Context;
+using NovaCore.AI.Application.Common.Context;
 using NovaCore.AI.Application.Common.Models;
+using NovaCore.AI.Application.Features.Context.Common;
 using NovaCore.AI.Application.Features.Models.Common;
 using NovaCore.AI.Application.Packages;
 using NovaCore.BuildingBlock.Application;
@@ -29,10 +30,8 @@ public static class DependencyInjection
         services.AddApplicationBehaviors();
 
         services.AddScoped<ContextAuditor>();
-        services.AddScoped<ContextFolderService>();
-        services.AddScoped<ContextFileService>();
-        services.AddScoped<ContextBulkService>();
-        services.AddScoped<ContextPurgeService>();
+        services.AddScoped<ContextFolderLookup>();
+        services.AddScoped<ContextFileLookup>();
         services.AddScoped<ContextConfigService>();
         services.AddScoped<PackageDraftService>();
         services.AddScoped<PackagePublishService>();

@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.DeleteFile;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextFiles.Admin;
 
@@ -19,10 +20,11 @@ public sealed class DeleteFileEndpoint : ICarterModule
     {
         app.MapDelete("/admin/context/files/{id:guid}", async (
             [FromRoute] Guid id,
-            [FromServices] ContextFileService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await service.DeleteAsync(id, ct);
+            var command = new DeleteFileCommand(id);
+            await sender.Send(command, ct);
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("ContextFiles (Admin)")

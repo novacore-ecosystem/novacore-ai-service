@@ -1,4 +1,4 @@
-using NovaCore.AI.Application.Context;
+using NovaCore.AI.Application.Common.Context;
 using NovaCore.AI.Domain.Context;
 using NovaCore.AI.Domain.Context.Enums;
 

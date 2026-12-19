@@ -1,7 +1,10 @@
+using MediatR;
+using NovaCore.AI.Application.Features.Context.Commands.PurgeDeletedFiles;
+using NovaCore.AI.Application.Features.Context.Commands.PurgeExpiredUploads;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-using NovaCore.AI.Application.Context;
+using NovaCore.AI.Application.Common.Context;
 using NovaCore.AI.Infrastructure.Tenancy;
 
 namespace NovaCore.AI.Infrastructure.Jobs;
@@ -39,9 +42,9 @@ public sealed class ContextPurgeWorker(
                 tenantId,
                 async (scope, token) =>
                 {
-                    var purge = scope.GetRequiredService<ContextPurgeService>();
-                    var uploads = await purge.PurgeExpiredUploadsAsync(token);
-                    var files = await purge.PurgeDeletedFilesAsync(token);
+                    var sender = scope.GetRequiredService<ISender>();
+                    var uploads = await sender.Send(new PurgeExpiredUploadsCommand(), token);
+                    var files = await sender.Send(new PurgeDeletedFilesCommand(), token);
                     if (uploads + files > 0)
                         logger.LogInformation("Purged {Uploads} uploads and {Files} files for tenant {TenantId}",
                             uploads,

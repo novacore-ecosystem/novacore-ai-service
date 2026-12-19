@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.DTOs;
+using NovaCore.AI.Application.Features.Context.Queries.RequestDownload;
 
 namespace NovaCore.AI.API.Endpoints.ContextFiles.Admin;
 
@@ -20,10 +21,11 @@ public sealed class RequestDownloadUrlEndpoint : ICarterModule
         app.MapGet("/admin/context/files/{id:guid}/download-url", async (
             [FromRoute] Guid id,
             [FromQuery] int? version,
-            [FromServices] ContextFileService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var ticket = await service.RequestDownloadAsync(id, version, ct);
+            var query = new RequestDownloadQuery(id, version);
+            var ticket = await sender.Send(query, ct);
             return ApiResponse<DownloadTicketDto>.Ok(ticket);
         })
         .WithTags("ContextFiles (Admin)")

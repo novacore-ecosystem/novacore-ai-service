@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.DTOs;
+using NovaCore.AI.Application.Features.Context.Queries.ListFileVersions;
 
 namespace NovaCore.AI.API.Endpoints.ContextFiles.Admin;
 
@@ -19,10 +20,11 @@ public sealed class ListFileVersionsEndpoint : ICarterModule
     {
         app.MapGet("/admin/context/files/{id:guid}/versions", async (
             [FromRoute] Guid id,
-            [FromServices] ContextFileService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var versions = await service.ListVersionsAsync(id, ct);
+            var query = new ListFileVersionsQuery(id);
+            var versions = await sender.Send(query, ct);
             var items = versions.Select(VersionDto.From).ToArray();
             return ApiResponse<VersionDto[]>.Ok(items);
         })

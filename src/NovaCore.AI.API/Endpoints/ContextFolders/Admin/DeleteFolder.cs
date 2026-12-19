@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Context;
-using NovaCore.AI.Application.Context.Dtos;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Features.Context.Commands.DeleteFolder;
+using NovaCore.AI.Application.Features.Context.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextFolders.Admin;
 
@@ -19,10 +20,11 @@ public sealed class DeleteFolderEndpoint : ICarterModule
     {
         app.MapDelete("/admin/context/folders/{id:guid}", async (
             [FromRoute] Guid id,
-            [FromServices] ContextFolderService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await service.DeleteAsync(id, ct);
+            var command = new DeleteFolderCommand(id);
+            await sender.Send(command, ct);
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("ContextFolders (Admin)")

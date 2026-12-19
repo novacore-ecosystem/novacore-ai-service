@@ -1,4 +1,4 @@
-namespace NovaCore.AI.Application.Context;
+namespace NovaCore.AI.Application.Common.Context;
 
 public sealed class ContextSettings
 {
