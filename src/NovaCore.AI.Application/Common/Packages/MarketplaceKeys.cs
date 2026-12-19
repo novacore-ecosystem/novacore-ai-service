@@ -1,4 +1,4 @@
-namespace NovaCore.AI.Application.Packages;
+namespace NovaCore.AI.Application.Common.Packages;
 
 /// <summary>
 /// The only place that builds marketplace object keys

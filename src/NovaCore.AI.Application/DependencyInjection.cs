@@ -7,8 +7,11 @@ using NovaCore.AI.Application.Common.Context;
 using NovaCore.AI.Application.Common.Models;
 using NovaCore.AI.Application.Features.Context.Common;
 using NovaCore.AI.Application.Features.Composition.Common;
+using NovaCore.AI.Application.Features.Marketplace.Common;
+using NovaCore.AI.Application.Features.Packages.Common;
 using NovaCore.AI.Application.Features.Models.Common;
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 using NovaCore.BuildingBlock.Application;
 
 namespace NovaCore.AI.Application;
@@ -34,11 +37,9 @@ public static class DependencyInjection
         services.AddScoped<ContextFolderLookup>();
         services.AddScoped<ContextFileLookup>();
         services.AddScoped<ContextConfigurationLookup>();
-        services.AddScoped<PackageDraftService>();
-        services.AddScoped<PackagePublishService>();
-        services.AddScoped<MarketplaceService>();
-        services.AddScoped<AccessRequestService>();
-        services.AddScoped<PackageImportService>();
+        services.AddScoped<PackageDraftLookup>();
+        services.AddScoped<AccessRequestLookup>();
+        services.AddScoped<MarketplacePackageLookup>();
         services.AddScoped<IContextComposer, ContextComposer>();
         services.AddSingleton<ITokenEstimator, CharacterTokenEstimator>();
         services.AddSingleton<IContextTrimStrategy, WholeFileTrimStrategy>();

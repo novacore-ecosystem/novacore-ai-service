@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.Commands.UpdatePackageDraft;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Packages.Admin;
 
@@ -19,10 +21,11 @@ public sealed class UpdatePackageDraftEndpoint : ICarterModule
         app.MapPut("/admin/packages/drafts/{id:guid}", async (
             [FromRoute] Guid id,
             [FromBody] PackageDraftRequest request,
-            [FromServices] PackageDraftService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.UpdateAsync(id, request.ToInput(), ct);
+            var command = new UpdatePackageDraftCommand(id, request.ToInput());
+            var item = await sender.Send(command, ct);
             return ApiResponse<PackageDraftDto>.Ok(PackageDraftDto.From(item));
         })
         .WithTags("Packages (Admin)")

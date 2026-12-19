@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.Commands.SetPackageStatus;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 using NovaCore.AI.Domain.Marketplace;
 
 namespace NovaCore.AI.API.Endpoints.Packages.Admin;
@@ -16,10 +18,11 @@ public sealed class RelistPackageEndpoint : ICarterModule
     {
         app.MapPost("/admin/packages/{id:guid}/relist", async (
             [FromRoute] Guid id,
-            [FromServices] MarketplaceService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await service.SetStatusAsync(id, PackageStatus.Active, ct);
+            var command = new SetPackageStatusCommand(id, PackageStatus.Active);
+            await sender.Send(command, ct);
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("Packages (Admin)")

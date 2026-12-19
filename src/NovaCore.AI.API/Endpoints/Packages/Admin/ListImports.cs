@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
+using NovaCore.AI.Application.Features.Packages.Queries.ListImports;
 
 namespace NovaCore.AI.API.Endpoints.Packages.Admin;
 
@@ -14,10 +16,11 @@ public sealed class ListImportsEndpoint : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapGet("/admin/packages/imports", async (
-            [FromServices] PackageImportService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var items = await service.ListAsync(ct);
+            var query = new ListImportsQuery();
+            var items = await sender.Send(query, ct);
             return ApiResponse<List<PackageImportDto>>.Ok([.. items.Select(PackageImportDto.From)]);
         })
         .WithTags("Packages (Admin)")

@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.Queries.ListAccessRequests;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 using NovaCore.AI.Domain.Marketplace;
 
 namespace NovaCore.AI.API.Endpoints.Marketplace.Admin;
@@ -25,11 +27,16 @@ public sealed class ListAccessRequestsEndpoint : ICarterModule
             [FromQuery] AccessRequestStatus? status,
             [FromQuery] int? page,
             [FromQuery] int? pageSize,
-            [FromServices] AccessRequestService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
             var isIncoming = incoming ?? false;
-            var result = await service.ListAsync(isIncoming, status, page ?? 1, pageSize ?? 20, ct);
+            var query = new ListAccessRequestsQuery(
+                isIncoming,
+                status,
+                page ?? 1,
+                pageSize ?? 20);
+            var result = await sender.Send(query, ct);
             var items = result.Items.Select(x => AccessRequestDto.From(x, isIncoming ? x.PublisherTenantId : string.Empty)).ToList();
             return ApiResponse<PaginatedResult<AccessRequestDto>>.Ok(
                 PaginatedResult<AccessRequestDto>.Create(

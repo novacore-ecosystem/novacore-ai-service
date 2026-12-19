@@ -14,3 +14,7 @@ global using NovaCore.AI.Application.Abstractions.Packages;
 global using FluentValidation;
 global using MediatR;
 global using NovaCore.BuildingBlock.Application.Abstractions.CQRS;
+global using NovaCore.AI.Application.Features.Marketplace.DTOs;
+global using NovaCore.AI.Application.Features.Packages.DTOs;
+global using NovaCore.AI.Domain.Marketplace;
+global using NovaCore.AI.Domain.Packages;

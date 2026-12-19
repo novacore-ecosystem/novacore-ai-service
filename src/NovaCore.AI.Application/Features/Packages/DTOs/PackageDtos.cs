@@ -1,7 +1,7 @@
 using NovaCore.AI.Domain.Marketplace;
 using NovaCore.AI.Domain.Packages;
 
-namespace NovaCore.AI.Application.Packages;
+namespace NovaCore.AI.Application.Features.Packages.DTOs;
 
 public sealed record PackageDraftInput(
     string Name,

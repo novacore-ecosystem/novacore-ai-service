@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.Commands.CancelAccessRequest;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Marketplace.Admin;
 
@@ -18,10 +20,11 @@ public sealed class CancelAccessRequestEndpoint : ICarterModule
     {
         app.MapPost("/admin/marketplace/access-requests/{id:guid}/cancel", async (
             [FromRoute] Guid id,
-            [FromServices] AccessRequestService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.CancelAsync(id, ct);
+            var command = new CancelAccessRequestCommand(id);
+            var item = await sender.Send(command, ct);
             return ApiResponse<AccessRequestDto>.Ok(AccessRequestDto.From(item, string.Empty));
         })
         .WithTags("Marketplace (Admin)")

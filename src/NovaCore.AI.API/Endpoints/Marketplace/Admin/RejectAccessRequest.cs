@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.Commands.RejectAccessRequest;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Marketplace.Admin;
 
@@ -19,10 +21,11 @@ public sealed class RejectAccessRequestEndpoint : ICarterModule
         app.MapPost("/admin/marketplace/access-requests/{id:guid}/reject", async (
             [FromRoute] Guid id,
             [FromBody] DecisionRequest request,
-            [FromServices] AccessRequestService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.RejectAsync(id, request.Note, ct);
+            var command = new RejectAccessRequestCommand(id, request.Note);
+            var item = await sender.Send(command, ct);
             return ApiResponse<AccessRequestDto>.Ok(AccessRequestDto.From(item, item.PublisherTenantId));
         })
         .WithTags("Marketplace (Admin)")

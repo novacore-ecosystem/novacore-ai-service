@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.Queries.GetPackageVersion;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Marketplace.Admin;
 
@@ -19,10 +21,11 @@ public sealed class GetMarketplaceVersionEndpoint : ICarterModule
         app.MapGet("/admin/marketplace/packages/{id:guid}/versions/{version}", async (
             [FromRoute] Guid id,
             [FromRoute] string version,
-            [FromServices] MarketplaceService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.GetVersionAsync(id, version, ct);
+            var query = new GetPackageVersionQuery(id, version);
+            var item = await sender.Send(query, ct);
             return ApiResponse<PackageVersionDto>.Ok(item);
         })
         .WithTags("Marketplace (Admin)")

@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.Commands.ApproveAccessRequest;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Marketplace.Admin;
 
@@ -21,10 +23,11 @@ public sealed class ApproveAccessRequestEndpoint : ICarterModule
         app.MapPost("/admin/marketplace/access-requests/{id:guid}/approve", async (
             [FromRoute] Guid id,
             [FromBody] DecisionRequest request,
-            [FromServices] AccessRequestService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.ApproveAsync(id, request.Note, ct);
+            var command = new ApproveAccessRequestCommand(id, request.Note);
+            var item = await sender.Send(command, ct);
             return ApiResponse<AccessRequestDto>.Ok(AccessRequestDto.From(item, item.PublisherTenantId));
         })
         .WithTags("Marketplace (Admin)")

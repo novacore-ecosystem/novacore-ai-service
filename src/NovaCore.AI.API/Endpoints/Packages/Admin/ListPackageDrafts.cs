@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
+using NovaCore.AI.Application.Features.Packages.Queries.ListPackageDrafts;
 
 namespace NovaCore.AI.API.Endpoints.Packages.Admin;
 
@@ -14,10 +16,11 @@ public sealed class ListPackageDraftsEndpoint : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapGet("/admin/packages/drafts", async (
-            [FromServices] PackageDraftService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var items = await service.ListAsync(ct);
+            var query = new ListPackageDraftsQuery();
+            var items = await sender.Send(query, ct);
             return ApiResponse<List<PackageDraftDto>>.Ok([.. items.Select(PackageDraftDto.From)]);
         })
         .WithTags("Packages (Admin)")

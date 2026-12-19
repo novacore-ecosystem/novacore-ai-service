@@ -1,8 +1,11 @@
+using NovaCore.AI.Application.Abstractions.Packages;
 using NovaCore.AI.Application.Abstractions.Tenancy;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Common.Tenancy;
 using NovaCore.AI.Domain.Marketplace;
 using NovaCore.AI.Domain.Packages;
 
-namespace NovaCore.AI.Application.Packages;
+namespace NovaCore.AI.Application.Features.Packages.Commands.ImportPackage;
 
 /// <summary>
 /// Clones a package version into the tenant's own namespace
@@ -10,21 +13,22 @@ namespace NovaCore.AI.Application.Packages;
 /// <remarks>
 /// Files, versions and folders are new records with new storage objects; nothing refers to the publisher. Metadata is saved in one step after every copy, and ids come from the import key so a retry reuses the same objects.
 /// </remarks>
-public sealed class PackageImportService(
+public sealed class ImportPackageHandler(
     IMarketplaceStore marketplace,
     IPackageImportStore imports,
     IContextStore context,
     IObjectStorage storage,
     ITenantContext tenantContext,
     ICurrentUserService user,
-    ContextAuditor auditor)
+    ContextAuditor auditor) : ICommandHandler<ImportPackageCommand, ContextPackageImport>
 {
-    public async Task<ContextPackageImport> ImportAsync(
-        Guid packageId,
-        string version,
+    public async Task<ContextPackageImport> Handle(
+        ImportPackageCommand request,
         CancellationToken ct = default)
     {
-        var tenantKey = TenantKey();
+        var packageId = request.PackageId;
+        var version = request.Version;
+        var tenantKey = tenantContext.GetKey();
 
         // Existing import
         var existing = await imports.FindAsync(packageId, version, ct);
@@ -86,9 +90,6 @@ public sealed class PackageImportService(
             version,
             ct);
     }
-
-    public async Task<ContextPackageImport[]> ListAsync(CancellationToken ct = default)
-        => await imports.ListAsync(ct);
 
     private async Task<ContextPackageImport> SaveAsync(
         ContextPackageImport import,
@@ -201,7 +202,4 @@ public sealed class PackageImportService(
 
         return clean is "" or "." or ".." ? "package" : clean;
     }
-
-    private string TenantKey()
-        => tenantContext.TenantId?.ToString("N") ?? "host";
 }

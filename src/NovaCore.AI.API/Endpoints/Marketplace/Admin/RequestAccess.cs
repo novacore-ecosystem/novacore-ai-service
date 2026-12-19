@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.Commands.RequestAccess;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Marketplace.Admin;
 
@@ -24,10 +26,14 @@ public sealed class RequestAccessEndpoint : ICarterModule
         app.MapPost("/admin/marketplace/packages/{id:guid}/access-requests", async (
             [FromRoute] Guid id,
             [FromBody] AccessRequestBody request,
-            [FromServices] AccessRequestService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.RequestAsync(id, request.RequesterName, request.Message, ct);
+            var command = new RequestAccessCommand(
+                id,
+                request.RequesterName,
+                request.Message);
+            var item = await sender.Send(command, ct);
             return ApiResponse<AccessRequestDto>.Ok(AccessRequestDto.From(item, string.Empty));
         })
         .WithTags("Marketplace (Admin)")

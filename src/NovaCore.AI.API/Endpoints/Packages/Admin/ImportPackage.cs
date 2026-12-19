@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.Commands.ImportPackage;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Packages.Admin;
 
@@ -20,10 +22,11 @@ public sealed class ImportPackageEndpoint : ICarterModule
         app.MapPost("/admin/packages/{id:guid}/versions/{version}/import", async (
             [FromRoute] Guid id,
             [FromRoute] string version,
-            [FromServices] PackageImportService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.ImportAsync(id, version, ct);
+            var command = new ImportPackageCommand(id, version);
+            var item = await sender.Send(command, ct);
             return ApiResponse<PackageImportDto>.Ok(PackageImportDto.From(item));
         })
         .WithTags("Packages (Admin)")

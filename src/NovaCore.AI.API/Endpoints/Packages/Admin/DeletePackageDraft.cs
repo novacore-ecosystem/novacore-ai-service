@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.Commands.DeletePackageDraft;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Packages.Admin;
 
@@ -18,10 +20,11 @@ public sealed class DeletePackageDraftEndpoint : ICarterModule
     {
         app.MapDelete("/admin/packages/drafts/{id:guid}", async (
             [FromRoute] Guid id,
-            [FromServices] PackageDraftService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await service.DeleteAsync(id, ct);
+            var command = new DeletePackageDraftCommand(id);
+            await sender.Send(command, ct);
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("Packages (Admin)")

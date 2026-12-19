@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.Commands.PublishPackage;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Packages.Admin;
 
@@ -25,10 +27,14 @@ public sealed class PublishPackageEndpoint : ICarterModule
         app.MapPost("/admin/packages/drafts/{id:guid}/publish", async (
             [FromRoute] Guid id,
             [FromBody] PublishRequest request,
-            [FromServices] PackagePublishService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.PublishAsync(id, request.Version, request.Notes, ct);
+            var command = new PublishPackageCommand(
+                id,
+                request.Version,
+                request.Notes);
+            var item = await sender.Send(command, ct);
             return ApiResponse<PackageVersionDto>.Ok(PackageVersionDto.From(item, true));
         })
         .WithTags("Packages (Admin)")

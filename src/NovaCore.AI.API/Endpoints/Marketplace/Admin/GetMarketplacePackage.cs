@@ -1,4 +1,6 @@
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.Queries.GetPackage;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Marketplace.Admin;
 
@@ -15,10 +17,11 @@ public sealed class GetMarketplacePackageEndpoint : ICarterModule
     {
         app.MapGet("/admin/marketplace/packages/{id:guid}", async (
             [FromRoute] Guid id,
-            [FromServices] MarketplaceService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.GetAsync(id, ct);
+            var query = new GetPackageQuery(id);
+            var item = await sender.Send(query, ct);
             return ApiResponse<PackageDetailDto>.Ok(item);
         })
         .WithTags("Marketplace (Admin)")

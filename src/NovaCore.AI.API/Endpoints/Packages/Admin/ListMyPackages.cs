@@ -1,5 +1,7 @@
 using NovaCore.AI.Application.Abstractions.Packages;
-using NovaCore.AI.Application.Packages;
+using NovaCore.AI.Application.Features.Marketplace.DTOs;
+using NovaCore.AI.Application.Features.Marketplace.Queries.SearchPackages;
+using NovaCore.AI.Application.Features.Packages.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.Packages.Admin;
 
@@ -18,7 +20,7 @@ public sealed class ListMyPackagesEndpoint : ICarterModule
             [FromQuery] string? text,
             [FromQuery] int? page,
             [FromQuery] int? pageSize,
-            [FromServices] MarketplaceService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
             var criteria = new MarketplaceSearchCriteria(
@@ -30,7 +32,8 @@ public sealed class ListMyPackagesEndpoint : ICarterModule
                 true,
                 page ?? 1,
                 pageSize ?? 20);
-            var result = await service.SearchAsync(criteria, true, ct);
+            var query = new SearchPackagesQuery(criteria, true);
+            var result = await sender.Send(query, ct);
             return ApiResponse<PaginatedResult<PackageSummaryDto>>.Ok(result);
         })
         .WithTags("Packages (Admin)")

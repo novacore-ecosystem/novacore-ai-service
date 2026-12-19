@@ -1,35 +1,40 @@
 using System.Security.Cryptography;
 using System.Text;
 
+using NovaCore.AI.Application.Abstractions.Packages;
 using NovaCore.AI.Application.Abstractions.Tenancy;
+using NovaCore.AI.Application.Common.Context;
+using NovaCore.AI.Application.Common.Packages;
+using NovaCore.AI.Application.Common.Tenancy;
+using NovaCore.AI.Application.Features.Packages.Common;
 using NovaCore.AI.Domain.Context.Enums;
 using NovaCore.AI.Domain.Marketplace;
 using NovaCore.AI.Domain.Packages;
 
-namespace NovaCore.AI.Application.Packages;
+namespace NovaCore.AI.Application.Features.Packages.Commands.PublishPackage;
 
 /// <summary>
 /// Turns a draft into an immutable marketplace version
 /// </summary>
-public sealed class PackagePublishService(
-    PackageDraftService draftService,
+public sealed class PublishPackageHandler(
+    PackageDraftLookup draftLookup,
     IPackageDraftStore drafts,
     IContextStore context,
     IMarketplaceStore marketplace,
     IObjectStorage storage,
     ITenantContext tenantContext,
-    ContextAuditor auditor)
+    ContextAuditor auditor) : ICommandHandler<PublishPackageCommand, PackageVersionDocument>
 {
-    public async Task<PackageVersionDocument> PublishAsync(
-        Guid draftId,
-        string versionText,
-        string? notes,
+    public async Task<PackageVersionDocument> Handle(
+        PublishPackageCommand request,
         CancellationToken ct = default)
     {
-        var draft = await draftService.GetAsync(draftId, ct);
-        var number = PackageVersionNumber.Parse(versionText);
+        var draftId = request.DraftId;
+        var notes = request.Notes;
+        var draft = await draftLookup.GetAsync(draftId, ct);
+        var number = PackageVersionNumber.Parse(request.Version);
         var version = number.ToString();
-        var tenantKey = TenantKey();
+        var tenantKey = tenantContext.GetKey();
 
         // Package record
         var package = await EnsurePackageAsync(draft, tenantKey, ct);
@@ -282,7 +287,4 @@ public sealed class PackagePublishService(
         fresh.LatestVersion = number.ToString();
         await marketplace.ReplacePackageAsync(fresh, ct);
     }
-
-    private string TenantKey()
-        => tenantContext.TenantId?.ToString("N") ?? "host";
 }
