@@ -1,4 +1,4 @@
-namespace NovaCore.AI.Application.Composition;
+namespace NovaCore.AI.Application.Common.Composition;
 
 /// <summary>
 /// Keeps files in order while they fit; a file that does not fit is left out whole and later smaller files may still fit

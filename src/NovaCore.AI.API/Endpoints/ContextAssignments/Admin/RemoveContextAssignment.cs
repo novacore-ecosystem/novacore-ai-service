@@ -1,4 +1,5 @@
-using NovaCore.AI.Application.Composition;
+using NovaCore.AI.Application.Features.Composition.Commands.RemoveAssignment;
+using NovaCore.AI.Application.Features.Composition.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextAssignments.Admin;
 
@@ -15,10 +16,11 @@ public sealed class RemoveContextAssignmentEndpoint : ICarterModule
     {
         app.MapDelete("/admin/context/assignments/{id:guid}", async (
             [FromRoute] Guid id,
-            [FromServices] ContextConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await service.UnassignAsync(id, ct);
+            var command = new RemoveAssignmentCommand(id);
+            await sender.Send(command, ct);
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("ContextAssignments (Admin)")

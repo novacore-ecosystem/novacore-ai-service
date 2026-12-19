@@ -1,5 +1,6 @@
 using NovaCore.AI.API.Security;
 using NovaCore.AI.Application.Abstractions.Composition;
+using NovaCore.AI.Application.Features.Composition.Queries.ComposeContext;
 using NovaCore.BuildingBlock.Application.Abstractions.Services;
 
 namespace NovaCore.AI.API.Endpoints.AiExecution;
@@ -27,17 +28,17 @@ public sealed class ComposeContextEndpoint : ICarterModule
     {
         app.MapPost("/internal/ai/context/compose", async (
             [FromBody] ComposeContextRequest request,
-            [FromServices] IContextComposer composer,
+            [FromServices] ISender sender,
             [FromServices] ICurrentUserService user,
             CancellationToken ct = default) =>
         {
             PermissionGuard.Ensure(user, AiPermissions.Context.View);
 
-            var composed = await composer.ComposeAsync(
+            var query = new ComposeContextQuery(
                 request.Application,
                 request.Feature,
-                request.MaxTokens,
-                ct);
+                request.MaxTokens);
+            var composed = await sender.Send(query, ct);
             return ApiResponse<ComposedContext?>.Ok(composed);
         })
         .WithTags("AI Execution")

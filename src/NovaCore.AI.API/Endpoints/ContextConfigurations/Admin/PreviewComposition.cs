@@ -1,5 +1,6 @@
-using NovaCore.AI.Application.Composition;
 using NovaCore.AI.Application.Abstractions.Composition;
+using NovaCore.AI.Application.Features.Composition.DTOs;
+using NovaCore.AI.Application.Features.Composition.Queries.ComposeContext;
 using NovaCore.AI.Domain.Composition;
 
 namespace NovaCore.AI.API.Endpoints.ContextConfigurations.Admin;
@@ -25,10 +26,14 @@ public sealed class PreviewCompositionEndpoint : ICarterModule
     {
         app.MapPost("/admin/context/compose-preview", async (
             [FromBody] ComposeRequest request,
-            [FromServices] IContextComposer composer,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var composed = await composer.ComposeAsync(request.Application, request.Feature, request.MaxTokens, ct);
+            var query = new ComposeContextQuery(
+                request.Application,
+                request.Feature,
+                request.MaxTokens);
+            var composed = await sender.Send(query, ct);
             return ApiResponse<ComposedContext?>.Ok(composed);
         })
         .WithTags("ContextConfigurations (Admin)")

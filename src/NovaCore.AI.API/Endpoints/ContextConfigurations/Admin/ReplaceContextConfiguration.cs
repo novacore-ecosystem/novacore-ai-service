@@ -1,4 +1,5 @@
-using NovaCore.AI.Application.Composition;
+using NovaCore.AI.Application.Features.Composition.Commands.ReplaceConfiguration;
+using NovaCore.AI.Application.Features.Composition.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextConfigurations.Admin;
 
@@ -27,11 +28,16 @@ public sealed class ReplaceContextConfigurationEndpoint : ICarterModule
         app.MapPut("/admin/context/configurations/{id:guid}", async (
             [FromRoute] Guid id,
             [FromBody] ReplaceConfigurationRequest request,
-            [FromServices] ContextConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
             var selectors = request.Selectors.Select(x => x.ToSelector()).ToList();
-            var item = await service.ReplaceAsync(id, request.Name, request.Description, selectors, ct);
+            var command = new ReplaceConfigurationCommand(
+                id,
+                request.Name,
+                request.Description,
+                selectors);
+            var item = await sender.Send(command, ct);
             return ApiResponse<ConfigurationDto>.Ok(ConfigurationDto.From(item));
         })
         .WithTags("ContextConfigurations (Admin)")

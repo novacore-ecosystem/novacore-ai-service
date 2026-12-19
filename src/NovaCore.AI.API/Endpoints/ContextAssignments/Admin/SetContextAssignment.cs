@@ -1,4 +1,5 @@
-using NovaCore.AI.Application.Composition;
+using NovaCore.AI.Application.Features.Composition.Commands.SetAssignment;
+using NovaCore.AI.Application.Features.Composition.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextAssignments.Admin;
 
@@ -27,16 +28,16 @@ public sealed class SetContextAssignmentEndpoint : ICarterModule
     {
         app.MapPut("/admin/context/assignments", async (
             [FromBody] SetAssignmentRequest request,
-            [FromServices] ContextConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.AssignAsync(
+            var command = new SetAssignmentCommand(
                 request.Application,
                 request.Feature,
                 request.ConfigurationId,
                 request.MaxTokens,
-                request.IsActive ?? true,
-                ct);
+                request.IsActive ?? true);
+            var item = await sender.Send(command, ct);
             return ApiResponse<AssignmentDto>.Ok(AssignmentDto.From(item));
         })
         .WithTags("ContextAssignments (Admin)")

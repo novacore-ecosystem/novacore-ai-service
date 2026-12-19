@@ -1,4 +1,5 @@
-using NovaCore.AI.Application.Composition;
+using NovaCore.AI.Application.Features.Composition.DTOs;
+using NovaCore.AI.Application.Features.Composition.Queries.GetConfiguration;
 
 namespace NovaCore.AI.API.Endpoints.ContextConfigurations.Admin;
 
@@ -15,10 +16,11 @@ public sealed class GetContextConfigurationEndpoint : ICarterModule
     {
         app.MapGet("/admin/context/configurations/{id:guid}", async (
             [FromRoute] Guid id,
-            [FromServices] ContextConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var item = await service.GetAsync(id, ct);
+            var query = new GetConfigurationQuery(id);
+            var item = await sender.Send(query, ct);
             return ApiResponse<ConfigurationDto>.Ok(ConfigurationDto.From(item));
         })
         .WithTags("ContextConfigurations (Admin)")

@@ -1,4 +1,4 @@
-namespace NovaCore.AI.Application.Composition;
+namespace NovaCore.AI.Application.Features.Composition.DTOs;
 
 public sealed record SelectorDto(
     SelectorKind Kind,

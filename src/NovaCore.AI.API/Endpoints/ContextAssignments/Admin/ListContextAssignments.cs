@@ -1,4 +1,5 @@
-using NovaCore.AI.Application.Composition;
+using NovaCore.AI.Application.Features.Composition.DTOs;
+using NovaCore.AI.Application.Features.Composition.Queries.ListAssignments;
 
 namespace NovaCore.AI.API.Endpoints.ContextAssignments.Admin;
 
@@ -14,10 +15,11 @@ public sealed class ListContextAssignmentsEndpoint : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapGet("/admin/context/assignments", async (
-            [FromServices] ContextConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var items = await service.ListAssignmentsAsync(ct);
+            var query = new ListAssignmentsQuery();
+            var items = await sender.Send(query, ct);
             var dtos = items.Select(AssignmentDto.From).ToArray();
             return ApiResponse<AssignmentDto[]>.Ok(dtos);
         })

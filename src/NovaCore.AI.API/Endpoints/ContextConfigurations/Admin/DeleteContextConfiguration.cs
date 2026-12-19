@@ -1,4 +1,5 @@
-using NovaCore.AI.Application.Composition;
+using NovaCore.AI.Application.Features.Composition.Commands.DeleteConfiguration;
+using NovaCore.AI.Application.Features.Composition.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextConfigurations.Admin;
 
@@ -18,10 +19,11 @@ public sealed class DeleteContextConfigurationEndpoint : ICarterModule
     {
         app.MapDelete("/admin/context/configurations/{id:guid}", async (
             [FromRoute] Guid id,
-            [FromServices] ContextConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await service.DeleteAsync(id, ct);
+            var command = new DeleteConfigurationCommand(id);
+            await sender.Send(command, ct);
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("ContextConfigurations (Admin)")

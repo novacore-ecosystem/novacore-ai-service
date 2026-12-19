@@ -5,7 +5,7 @@ using NovaCore.AI.Application.Abstractions.Composition;
 using NovaCore.AI.Application.Abstractions.Tenancy;
 using NovaCore.BuildingBlock.Caching;
 
-namespace NovaCore.AI.Application.Composition;
+namespace NovaCore.AI.Application.Common.Composition;
 
 /// <summary>
 /// Turns the files an application feature selected into one text for the model

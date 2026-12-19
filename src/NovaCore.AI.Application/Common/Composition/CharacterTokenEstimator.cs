@@ -1,4 +1,4 @@
-namespace NovaCore.AI.Application.Composition;
+namespace NovaCore.AI.Application.Common.Composition;
 
 /// <summary>
 /// Four characters per token, rounded up

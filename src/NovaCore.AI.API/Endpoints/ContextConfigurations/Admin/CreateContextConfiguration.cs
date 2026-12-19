@@ -1,4 +1,5 @@
-using NovaCore.AI.Application.Composition;
+using NovaCore.AI.Application.Features.Composition.Commands.CreateConfiguration;
+using NovaCore.AI.Application.Features.Composition.DTOs;
 
 namespace NovaCore.AI.API.Endpoints.ContextConfigurations.Admin;
 
@@ -27,11 +28,15 @@ public sealed class CreateContextConfigurationEndpoint : ICarterModule
     {
         app.MapPost("/admin/context/configurations", async (
             [FromBody] ConfigurationRequest request,
-            [FromServices] ContextConfigService service,
+            [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
             var selectors = request.Selectors.Select(x => x.ToSelector()).ToList();
-            var item = await service.CreateAsync(request.Name, request.Description, selectors, ct);
+            var command = new CreateConfigurationCommand(
+                request.Name,
+                request.Description,
+                selectors);
+            var item = await sender.Send(command, ct);
             return ApiResponse<ConfigurationDto>.Ok(ConfigurationDto.From(item));
         })
         .WithTags("ContextConfigurations (Admin)")
