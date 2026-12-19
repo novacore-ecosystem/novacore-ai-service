@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\NovaCore.AI.API\NovaCore.AI.API.csproj" />
+    <ProjectReference Include="..\..\src\NovaCore.AI.Application\NovaCore.AI.Application.csproj" />
+    <ProjectReference Include="..\..\src\NovaCore.AI.Domain\NovaCore.AI.Domain.csproj" />
+    <ProjectReference Include="..\..\src\NovaCore.AI.DbMigrator\NovaCore.AI.DbMigrator.csproj" />
+    <ProjectReference Include="..\..\src\NovaCore.AI.Infrastructure\NovaCore.AI.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\NovaCore.AI.Persistence\NovaCore.AI.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

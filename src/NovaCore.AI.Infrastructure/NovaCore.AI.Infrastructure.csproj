@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NovaCore.AI.Application\NovaCore.AI.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NovaCore.BuildingBlock.Infrastructure" />
+    <PackageReference Include="NovaCore.BuildingBlock.Caching.InMemory" />
+    <PackageReference Include="NovaCore.BuildingBlock.Caching.Redis" />
+    <PackageReference Include="NovaCore.BuildingBlock.MultiTenancy" />
+    <PackageReference Include="NovaCore.BuildingBlock.MultiTenancy.Grpc" />
+    <PackageReference Include="AWSSDK.S3" />
+  </ItemGroup>
+
+</Project>

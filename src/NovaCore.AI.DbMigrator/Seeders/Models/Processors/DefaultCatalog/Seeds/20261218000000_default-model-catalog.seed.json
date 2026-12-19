@@ -1,0 +1,47 @@
+{
+  "models": [
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "displayName": "GPT-4o mini",
+      "tier": "Economy",
+      "capabilities": "Chat, Vision, ToolUse, JsonOutput, Streaming",
+      "contextWindow": 128000,
+      "maxOutputTokens": 16384,
+      "inputPricePerMillion": 0,
+      "outputPricePerMillion": 0,
+      "enabled": true
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o",
+      "displayName": "GPT-4o",
+      "tier": "Advanced",
+      "capabilities": "Chat, Vision, ToolUse, JsonOutput, Streaming",
+      "contextWindow": 128000,
+      "maxOutputTokens": 16384,
+      "inputPricePerMillion": 0,
+      "outputPricePerMillion": 0,
+      "enabled": true
+    },
+    {
+      "provider": "mock",
+      "model": "mock-small",
+      "displayName": "Mock small",
+      "tier": "Economy",
+      "capabilities": "Chat, JsonOutput",
+      "contextWindow": 8000,
+      "maxOutputTokens": 1000,
+      "inputPricePerMillion": 0,
+      "outputPricePerMillion": 0,
+      "enabled": false
+    }
+  ],
+  "defaultModelId": "openai/gpt-4o-mini",
+  "tierModels": {
+    "Economy": "openai/gpt-4o-mini",
+    "Standard": "openai/gpt-4o-mini",
+    "Advanced": "openai/gpt-4o",
+    "Premium": "openai/gpt-4o"
+  }
+}

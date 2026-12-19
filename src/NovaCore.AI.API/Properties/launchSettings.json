@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "NovaCore.AI.API": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

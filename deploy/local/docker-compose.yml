@@ -1,0 +1,22 @@
+# Local infrastructure: docker compose -f deploy/local/docker-compose.yml up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: local-dev-postgres-password
+      POSTGRES_DB: ai
+    ports:
+      - "5432:5432"
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin-local
+    ports:
+      - "9000:9000"
+      - "9001:9001"
