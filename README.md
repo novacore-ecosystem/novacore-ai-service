@@ -28,3 +28,6 @@ Secrets (`AiCredentials:EncryptionKey`, provider keys, JWT key) come from Vault 
 - `/internal/ai/chat`, `/internal/ai/context/compose`: service to service.
 
 Permissions: `ai-model:*`, `ai-config:*`, `ai-context:*`, `ai-package:*`, `ai-marketplace:*`, `ai:execute`.
+
+## Tasks
+Open and done work is tracked in `Tasks/README.md`.
