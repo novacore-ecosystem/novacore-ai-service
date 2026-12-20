@@ -2,6 +2,11 @@
 
 A centralized AI platform for NovaCore, providing AI model management, intelligent model routing, tenant-specific knowledge context management, reusable context composition, and a shared marketplace for discovering, packaging, and distributing AI-powered knowledge resources.
 
+## Place in NovaCore
+**Serves:** `nova-ai-studio` (models, routing, context files, configurations, marketplace, packages) and any service that needs composed context for an AI call (chat `useContext`).
+**Does not own:** user accounts, chat transport (chat service), general file storage (storage service); it keeps its own object storage for context files.
+**Used by:** `nova-ai-studio`, the chat service, other apps that call the internal compose endpoint.
+
 ## Capabilities
 - **Models**: platform catalog and defaults (host MongoDB), tenant defaults, per-feature overrides, encrypted tenant provider credentials. Resolution: override, tenant default, platform default; no silent fallback.
 - **Context**: per-tenant folders and files in MinIO/S3 (two-step signed upload, immutable versions, soft delete and purge), tags, categories, search, bulk operations, audit trail.
