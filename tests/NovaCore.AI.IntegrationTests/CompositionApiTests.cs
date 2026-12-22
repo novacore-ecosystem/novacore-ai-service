@@ -10,11 +10,11 @@ public sealed class CompositionApiTests(AiApiFactory factory) : IClassFixture<Ai
 {
     private static readonly string[] _perms =
     [
-        "ai-context:view",
-        "ai-context:manage",
-        "ai:execute",
-        "ai-config:view",
-        "ai-config:manage",
+        "ai-service:contexts:view",
+        "ai-service:contexts:manage",
+        "ai-service:executions:execute",
+        "ai-service:configs:view",
+        "ai-service:configs:manage",
     ];
 
     private HttpClient Client(params string[] permissions)
@@ -155,7 +155,7 @@ public sealed class CompositionApiTests(AiApiFactory factory) : IClassFixture<Ai
     [Fact]
     public async Task Compose_RequiresContextPermission()
     {
-        var response = await Client("ai:execute").PostAsJsonAsync(
+        var response = await Client("ai-service:executions:execute").PostAsJsonAsync(
             "/internal/ai/context/compose",
             new { application = "x", feature = "y" });
 

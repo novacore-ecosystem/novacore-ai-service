@@ -8,7 +8,7 @@ namespace NovaCore.AI.IntegrationTests;
 
 public sealed class ContextApiTests(AiApiFactory factory) : IClassFixture<AiApiFactory>
 {
-    private static readonly string[] _perms = ["ai-context:view", "ai-context:manage"];
+    private static readonly string[] _perms = ["ai-service:contexts:view", "ai-service:contexts:manage"];
 
     private HttpClient Client(params string[] permissions)
     {
@@ -223,7 +223,7 @@ public sealed class ContextApiTests(AiApiFactory factory) : IClassFixture<AiApiF
     [Fact]
     public async Task ViewOnlyPermission_CannotChange()
     {
-        var client = Client("ai-context:view");
+        var client = Client("ai-service:contexts:view");
 
         var response = await client.PostAsJsonAsync("/admin/context/folders", new { parentId = (Guid?)null, name = "nope" });
 

@@ -9,11 +9,11 @@ public sealed class ModelApiTests(AiApiFactory factory) : IClassFixture<AiApiFac
 {
     private static readonly string[] _all =
     [
-        "ai-model:view",
-        "ai-model:manage",
-        "ai-config:view",
-        "ai-config:manage",
-        "ai:execute",
+        "ai-service:models:view",
+        "ai-service:models:manage",
+        "ai-service:configs:view",
+        "ai-service:configs:manage",
+        "ai-service:executions:execute",
     ];
 
     private HttpClient Client(params string[] permissions)
@@ -37,7 +37,7 @@ public sealed class ModelApiTests(AiApiFactory factory) : IClassFixture<AiApiFac
     [Fact]
     public async Task Request_WithoutPermission_IsForbidden()
     {
-        var response = await Client("ai-config:view").PutAsJsonAsync(
+        var response = await Client("ai-service:configs:view").PutAsJsonAsync(
             "/admin/ai-config/defaults",
             new { provider = "mock", model = "mock-small", credentialSource = "Platform" });
 
@@ -47,7 +47,7 @@ public sealed class ModelApiTests(AiApiFactory factory) : IClassFixture<AiApiFac
     [Fact]
     public async Task Chat_WithoutExecutePermission_IsForbidden()
     {
-        var response = await Client("ai-config:view").PostAsJsonAsync("/internal/ai/chat", ChatBody("care"));
+        var response = await Client("ai-service:configs:view").PostAsJsonAsync("/internal/ai/chat", ChatBody("care"));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }

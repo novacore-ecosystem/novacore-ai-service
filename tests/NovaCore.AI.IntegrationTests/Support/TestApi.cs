@@ -13,12 +13,12 @@ public static class TestApi
 {
     public static readonly string[] AllPermissions =
     [
-        "ai-context:view",
-        "ai-context:manage",
-        "ai-package:view",
-        "ai-package:manage",
-        "ai-marketplace:browse",
-        "ai-marketplace:share",
+        "ai-service:contexts:view",
+        "ai-service:contexts:manage",
+        "ai-service:packages:view",
+        "ai-service:packages:manage",
+        "ai-service:marketplaces:browse",
+        "ai-service:marketplaces:share",
     ];
 
     public static HttpClient Client(
