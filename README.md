@@ -32,7 +32,7 @@ Secrets (`AiCredentials:EncryptionKey`, provider keys, JWT key) come from Vault 
 - `marketplace`: search, package detail, versions, access requests (request, list, approve, reject, cancel).
 - `/internal/ai/chat`, `/internal/ai/context/compose`: service to service.
 
-Permissions: `ai-model:*`, `ai-config:*`, `ai-context:*`, `ai-package:*`, `ai-marketplace:*`, `ai:execute`.
+Permissions: `ai-service:models:*`, `ai-service:configs:*`, `ai-service:contexts:*`, `ai-service:packages:*`, `ai-service:marketplaces:*`, `ai-service:executions:execute`.
 
 ## Tasks
 Open and done work is tracked in `Tasks/README.md`.
