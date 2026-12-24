@@ -13,6 +13,7 @@ TestResults/
 # IDE
 .vs/
 .idea/
+.vscode/
 *.user
 
 # Secrets
@@ -23,3 +24,6 @@ TestResults/
 [Aa]pp[Ss]ettings*.[Ss][Ee][Cc][Rr][Ee][Tt]*.json
 # Secret variant of a seed file
 *.secret.seed.json
+
+# Local task tracking (per developer)
+Tasks/

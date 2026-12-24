@@ -10,7 +10,7 @@ public sealed class EnumJsonTests(AiApiFactory factory) : IClassFixture<AiApiFac
     [Fact]
     public async Task Enums_AreReturnedAsNames()
     {
-        var client = TestApi.Client(factory.CreateClient(), "ai-model:view");
+        var client = TestApi.Client(factory.CreateClient(), "ai-service:models:view");
 
         var data = await TestApi.Data(await client.GetAsync("/admin/ai-models"));
 
@@ -20,7 +20,7 @@ public sealed class EnumJsonTests(AiApiFactory factory) : IClassFixture<AiApiFac
     [Fact]
     public async Task Enums_SentAsNumbers_AreRejected()
     {
-        var client = TestApi.Client(factory.CreateClient(), "ai-config:manage");
+        var client = TestApi.Client(factory.CreateClient(), "ai-service:configs:manage");
 
         var response = await client.PutAsJsonAsync(
             "/admin/ai-config/defaults",

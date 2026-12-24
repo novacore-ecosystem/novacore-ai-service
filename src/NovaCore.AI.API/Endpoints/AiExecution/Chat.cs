@@ -24,7 +24,7 @@ public sealed class ChatEndpoint : ICarterModule
         "As a backend service, I send a conversation for a feature and get the model answer without choosing a model myself.",
         "",
         "## Notes",
-        "- Internal endpoint; needs `ai:execute`.",
+        "- Internal endpoint; needs `ai-service:executions:execute`.",
         "- The model is resolved as function override, tenant default, platform default. Failures are returned, never retried on another model.",
         "- With `useContext` true the composed context of the application and feature is prepended as a system message and `context` reports files and tokens used.",
         "- `required` defaults to `Chat`.",

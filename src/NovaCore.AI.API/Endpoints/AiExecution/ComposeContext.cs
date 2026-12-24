@@ -19,7 +19,7 @@ public sealed class ComposeContextEndpoint : ICarterModule
         "As a backend service, I get the ready context text of an application feature to use in my own prompt.",
         "",
         "## Notes",
-        "- Internal endpoint; needs `ai:execute`.",
+        "- Internal endpoint; needs `ai-service:executions:execute`.",
         "- Returns null data when no configuration is assigned to the application and feature. A `*` assignment matches any feature.",
         "- `fromCache` tells whether the composed text came from cache; any file or configuration change produces a fresh result.",
     ];

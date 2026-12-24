@@ -142,7 +142,7 @@ public sealed class PackageApiTests(AiApiFactory factory) : IClassFixture<AiApiF
     [Fact]
     public async Task Marketplace_RequiresItsPermission()
     {
-        var client = Client("ai-package:view");
+        var client = Client("ai-service:packages:view");
 
         var response = await client.GetAsync("/admin/marketplace/packages");
 

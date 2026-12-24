@@ -35,7 +35,7 @@ public sealed class ContextLifecycleTests(ShortLifetimeFactory factory) : IClass
         var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Bearer",
-            TestTokens.Create("ai-context:view", "ai-context:manage"));
+            TestTokens.Create("ai-service:contexts:view", "ai-service:contexts:manage"));
 
         return client;
     }
