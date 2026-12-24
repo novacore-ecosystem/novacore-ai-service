@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace NovaCore.AI.Persistence.Migrations
 {
     [DbContext(typeof(AiDbContext))]
-    [Migration("20261218030051_ContextPackages")]
-    partial class ContextPackages
+    [Migration("20261224024303_InitialSchema")]
+    partial class InitialSchema
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -255,10 +255,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("source_package");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
                         .HasColumnName("status");
 
                     b.PrimitiveCollection<List<string>>("Tags")
@@ -292,7 +290,7 @@ namespace NovaCore.AI.Persistence.Migrations
                     b.HasIndex("FolderId", "Name")
                         .IsUnique()
                         .HasDatabaseName("ix_context_files_folder_id_name")
-                        .HasFilter("status <> 'Deleted'");
+                        .HasFilter("status <> 3");
 
                     NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("FolderId", "Name"), false);
 
@@ -349,10 +347,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("size_bytes");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
                         .HasColumnName("status");
 
                     b.Property<string>("StorageKey")
@@ -427,10 +423,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("character varying(4000)")
                         .HasColumnName("path");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
                         .HasColumnName("status");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -454,7 +448,7 @@ namespace NovaCore.AI.Persistence.Migrations
                     b.HasIndex("ParentId", "Name")
                         .IsUnique()
                         .HasDatabaseName("ix_context_folders_parent_id_name")
-                        .HasFilter("status <> 'Deleted'");
+                        .HasFilter("status <> 3");
 
                     NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("ParentId", "Name"), false);
 
@@ -479,10 +473,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
-                    b.Property<string>("CredentialSource")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("CredentialSource")
+                        .HasColumnType("integer")
                         .HasColumnName("credential_source");
 
                     b.Property<string>("Feature")
@@ -501,9 +493,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("provider");
 
-                    b.Property<string>("Tier")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int?>("Tier")
+                        .HasColumnType("integer")
                         .HasColumnName("tier");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -601,10 +592,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
-                    b.Property<string>("DefaultCredentialSource")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int>("DefaultCredentialSource")
+                        .HasColumnType("integer")
                         .HasColumnName("default_credential_source");
 
                     b.Property<string>("DefaultModel")
@@ -617,9 +606,8 @@ namespace NovaCore.AI.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("default_provider");
 
-                    b.Property<string>("DefaultTier")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                    b.Property<int?>("DefaultTier")
+                        .HasColumnType("integer")
                         .HasColumnName("default_tier");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -725,6 +713,68 @@ namespace NovaCore.AI.Persistence.Migrations
                     b.ToTable("context_package_drafts", (string)null);
                 });
 
+            modelBuilder.Entity("NovaCore.AI.Domain.Packages.ContextPackageImport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("FileCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("file_count");
+
+                    b.Property<Guid>("FolderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("folder_id");
+
+                    b.Property<Guid?>("ImportedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("imported_by");
+
+                    b.Property<Guid>("PackageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("package_id");
+
+                    b.Property<string>("PackageName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("package_name");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("version");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_context_package_imports");
+
+                    b.HasIndex("PackageId", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ix_context_package_imports_package_id_version");
+
+                    b.ToTable("context_package_imports", (string)null);
+                });
+
             modelBuilder.Entity("NovaCore.AI.Domain.Composition.ContextAssignment", b =>
                 {
                     b.HasOne("NovaCore.AI.Domain.Composition.ContextConfiguration", null)
@@ -748,8 +798,7 @@ namespace NovaCore.AI.Persistence.Migrations
 
                             b1.Property<string>("Key");
 
-                            b1.Property<string>("Kind")
-                                .IsRequired();
+                            b1.Property<int>("Kind");
 
                             b1.Property<Guid?>("TargetId");
 
