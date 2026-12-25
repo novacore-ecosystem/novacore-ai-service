@@ -2,12 +2,12 @@ using System.Net;
 using System.Text;
 
 using NovaCore.AI.Application.Abstractions.Models;
-using NovaCore.AI.Infrastructure.Models.Providers;
+using NovaCore.AI.Infrastructure.ExternalApis.OpenAi;
 using NovaCore.BuildingBlock.Application.Exceptions;
 
 namespace NovaCore.AI.UnitTests.Models;
 
-public sealed class OpenAiProviderTests
+public sealed class OpenAiServiceTests
 {
     private sealed class StubHandler(HttpStatusCode status, string body) : HttpMessageHandler
     {
@@ -20,9 +20,20 @@ public sealed class OpenAiProviderTests
             SeenBody = request.Content is null ? null : await request.Content.ReadAsStringAsync(ct);
             return new HttpResponseMessage(status)
             {
+                RequestMessage = request,
                 Content = new StringContent(body, Encoding.UTF8, "application/json"),
             };
         }
+    }
+
+    private static OpenAiService Provider(StubHandler handler)
+    {
+        var factory = Substitute.For<IHttpClientFactory>();
+        factory
+            .CreateClient(OpenAiConstants.ClientName)
+            .Returns(new HttpClient(handler));
+
+        return new OpenAiService(factory);
     }
 
     private static readonly AiProviderRequest _request = new(
@@ -37,7 +48,7 @@ public sealed class OpenAiProviderTests
         var handler = new StubHandler(
             HttpStatusCode.OK,
             """{"choices":[{"message":{"role":"assistant","content":"hi"}}],"usage":{"prompt_tokens":7,"completion_tokens":2}}""");
-        var provider = new OpenAiCompatibleProvider(new HttpClient(handler));
+        var provider = Provider(handler);
 
         var result = await provider.ChatAsync(_request, new ProviderAccess("sk-1", "https://llm.example.com/v1/"));
 
@@ -53,7 +64,7 @@ public sealed class OpenAiProviderTests
     [Fact]
     public async Task Chat_ReportsProviderFailureWithoutLeakingTheKey()
     {
-        var provider = new OpenAiCompatibleProvider(new HttpClient(new StubHandler(HttpStatusCode.Unauthorized, "{}")));
+        var provider = Provider(new StubHandler(HttpStatusCode.Unauthorized, "{}"));
 
         var error = await Should.ThrowAsync<BadRequestException>(
             () => provider.ChatAsync(_request, new ProviderAccess("sk-leak", null)));

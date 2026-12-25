@@ -1,3 +1,4 @@
+using NovaCore.AI.Infrastructure.ExternalApis.OpenAi;
 using NovaCore.AI.Infrastructure.Models.Configuration;
 using NovaCore.AI.Infrastructure.Models.Providers;
 
@@ -27,8 +28,7 @@ public static class ModelExtensions
 
         services.AddSingleton<ISecretProtector, SecretProtector>();
         services.AddSingleton<IPlatformCredentials, PlatformCredentials>();
-        services.AddHttpClient<OpenAiCompatibleProvider>(client => client.Timeout = TimeSpan.FromSeconds(120));
-        services.AddTransient<IAiProvider>(sp => sp.GetRequiredService<OpenAiCompatibleProvider>());
+        services.AddOpenAi();
         services.AddSingleton<IAiProvider, MockAiProvider>();
 
         return services;
