@@ -1,10 +1,11 @@
 using NovaCore.AI.Application.Features.Models.Commands.SetCredential;
 using NovaCore.AI.Application.Features.Models.DTOs;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.AI.API.Endpoints.AiConfig.Admin;
 
 public sealed record SetCredentialRequest(
-    string Secret,
+    [Sensitive] string Secret,
     string? BaseUrl);
 
 public sealed class SetCredentialEndpoint : ICarterModule
