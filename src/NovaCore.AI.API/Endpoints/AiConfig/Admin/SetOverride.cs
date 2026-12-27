@@ -45,7 +45,7 @@ public sealed class SetOverrideEndpoint : ICarterModule
             return ApiResponse<FunctionOverrideDto>.Ok(FunctionOverrideDto.From(item));
         })
         .WithTags("AiConfig (Admin)")
-        .RequirePermissions(AiPermissions.Config.Manage)
+        .RequirePermissions(AiPermissions.Config.Update)
         .WithSummary("AI_SetOverride")
         .WithDisplayName("Set Override API")
         .WithDescription(API_DESC.JoinToString("\n"))

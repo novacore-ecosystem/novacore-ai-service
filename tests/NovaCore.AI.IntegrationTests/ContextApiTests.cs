@@ -8,7 +8,7 @@ namespace NovaCore.AI.IntegrationTests;
 
 public sealed class ContextApiTests(AiApiFactory factory) : IClassFixture<AiApiFactory>
 {
-    private static readonly string[] _perms = ["ai-service:contexts:view", "ai-service:contexts:manage"];
+    private static readonly string[] _perms = ["ai-service:contexts:view", "ai-service:contexts:create", "ai-service:contexts:update", "ai-service:contexts:delete"];
 
     private HttpClient Client(params string[] permissions)
     {

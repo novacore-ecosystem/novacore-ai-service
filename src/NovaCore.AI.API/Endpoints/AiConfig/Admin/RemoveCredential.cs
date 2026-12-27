@@ -27,7 +27,7 @@ public sealed class RemoveCredentialEndpoint : ICarterModule
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("AiConfig (Admin)")
-        .RequirePermissions(AiPermissions.Config.Manage)
+        .RequirePermissions(AiPermissions.Config.Delete)
         .WithSummary("AI_RemoveCredential")
         .WithDisplayName("Remove Credential API")
         .WithDescription(API_DESC.JoinToString("\n"))

@@ -11,10 +11,10 @@ public sealed class CompositionApiTests(AiApiFactory factory) : IClassFixture<Ai
     private static readonly string[] _perms =
     [
         "ai-service:contexts:view",
-        "ai-service:contexts:manage",
+        "ai-service:contexts:create", "ai-service:contexts:update", "ai-service:contexts:delete",
         "ai-service:executions:execute",
         "ai-service:configs:view",
-        "ai-service:configs:manage",
+        "ai-service:configs:update", "ai-service:configs:delete",
     ];
 
     private HttpClient Client(params string[] permissions)

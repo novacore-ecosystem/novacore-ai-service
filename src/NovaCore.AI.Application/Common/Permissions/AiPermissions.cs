@@ -9,16 +9,18 @@ public static class AiPermissions
     {
         /// <summary>Read the model catalog and platform defaults</summary>
         public const string View = "ai-service:models:view";
-        /// <summary>Change the model catalog and platform defaults</summary>
-        public const string Manage = "ai-service:models:manage";
+        /// <summary>Change</summary>
+        public const string Update = "ai-service:models:update";
     }
 
     public static class Config
     {
         /// <summary>Read tenant model configuration</summary>
         public const string View = "ai-service:configs:view";
-        /// <summary>Change tenant model configuration and credentials</summary>
-        public const string Manage = "ai-service:configs:manage";
+        /// <summary>Change</summary>
+        public const string Update = "ai-service:configs:update";
+        /// <summary>Delete</summary>
+        public const string Delete = "ai-service:configs:delete";
     }
 
     public static class Execution
@@ -31,16 +33,28 @@ public static class AiPermissions
     {
         /// <summary>Browse and download context resources</summary>
         public const string View = "ai-service:contexts:view";
-        /// <summary>Change folders, files, tags and assignments</summary>
-        public const string Manage = "ai-service:contexts:manage";
+        /// <summary>Create</summary>
+        public const string Create = "ai-service:contexts:create";
+        /// <summary>Change</summary>
+        public const string Update = "ai-service:contexts:update";
+        /// <summary>Delete</summary>
+        public const string Delete = "ai-service:contexts:delete";
     }
 
     public static class Package
     {
         /// <summary>Read own packages and imports</summary>
         public const string View = "ai-service:packages:view";
-        /// <summary>Create, version, publish and import packages</summary>
-        public const string Manage = "ai-service:packages:manage";
+        /// <summary>Create</summary>
+        public const string Create = "ai-service:packages:create";
+        /// <summary>Change</summary>
+        public const string Update = "ai-service:packages:update";
+        /// <summary>Delete</summary>
+        public const string Delete = "ai-service:packages:delete";
+        /// <summary>Publish and withdraw</summary>
+        public const string Publish = "ai-service:packages:publish";
+        /// <summary>Import</summary>
+        public const string Import = "ai-service:packages:import";
     }
 
     public static class Marketplace

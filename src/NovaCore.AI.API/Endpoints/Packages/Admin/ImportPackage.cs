@@ -30,7 +30,7 @@ public sealed class ImportPackageEndpoint : ICarterModule
             return ApiResponse<PackageImportDto>.Ok(PackageImportDto.From(item));
         })
         .WithTags("Packages (Admin)")
-        .RequirePermissions(AiPermissions.Package.Manage)
+        .RequirePermissions(AiPermissions.Package.Import)
         .WithSummary("AI_ImportPackage")
         .WithDisplayName("Import Package API")
         .WithDescription(API_DESC.JoinToString("\n"))

@@ -31,7 +31,7 @@ public sealed class RenameFolderEndpoint : ICarterModule
             return ApiResponse<FolderDto>.Ok(FolderDto.From(folder));
         })
         .WithTags("ContextFolders (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Update)
         .WithSummary("AI_RenameFolder")
         .WithDisplayName("Rename Folder API")
         .WithDescription(API_DESC.JoinToString("\n"))

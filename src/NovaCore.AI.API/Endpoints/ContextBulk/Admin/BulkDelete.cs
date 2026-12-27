@@ -31,7 +31,7 @@ public sealed class BulkDeleteEndpoint : ICarterModule
             return ApiResponse<BulkItemResult[]>.Ok(results);
         })
         .WithTags("ContextBulk (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Delete)
         .WithSummary("AI_BulkDelete")
         .WithDisplayName("Bulk Delete API")
         .WithDescription(API_DESC.JoinToString("\n"))

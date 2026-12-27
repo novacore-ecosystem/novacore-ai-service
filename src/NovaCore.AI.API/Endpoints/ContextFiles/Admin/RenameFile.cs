@@ -31,7 +31,7 @@ public sealed class RenameFileEndpoint : ICarterModule
             return ApiResponse<FileDto>.Ok(FileDto.From(file));
         })
         .WithTags("ContextFiles (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Update)
         .WithSummary("AI_RenameFile")
         .WithDisplayName("Rename File API")
         .WithDescription(API_DESC.JoinToString("\n"))

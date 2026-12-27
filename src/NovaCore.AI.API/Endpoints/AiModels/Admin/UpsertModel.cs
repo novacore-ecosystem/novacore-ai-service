@@ -53,7 +53,7 @@ public sealed class UpsertModelEndpoint : ICarterModule
             return ApiResponse<ModelDto>.Ok(ModelDto.From(model));
         })
         .WithTags("AiModels (Admin)")
-        .RequirePermissions(AiPermissions.Model.Manage)
+        .RequirePermissions(AiPermissions.Model.Update)
         .WithSummary("AI_UpsertModel")
         .WithDisplayName("Upsert Model API")
         .WithDescription(API_DESC.JoinToString("\n"))

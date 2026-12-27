@@ -28,7 +28,7 @@ public sealed class DeleteFileEndpoint : ICarterModule
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("ContextFiles (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Delete)
         .WithSummary("AI_DeleteFile")
         .WithDisplayName("Delete File API")
         .WithDescription(API_DESC.JoinToString("\n"))

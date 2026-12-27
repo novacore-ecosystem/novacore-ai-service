@@ -32,7 +32,7 @@ public sealed class SetModelEnabledEndpoint : ICarterModule
             return ApiResponse<bool>.Ok(request.Enabled);
         })
         .WithTags("AiModels (Admin)")
-        .RequirePermissions(AiPermissions.Model.Manage)
+        .RequirePermissions(AiPermissions.Model.Update)
         .WithSummary("AI_SetModelEnabled")
         .WithDisplayName("Set Model Enabled API")
         .WithDescription(API_DESC.JoinToString("\n"))

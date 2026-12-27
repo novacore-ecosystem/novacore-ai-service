@@ -38,7 +38,7 @@ public sealed class PublishPackageEndpoint : ICarterModule
             return ApiResponse<PackageVersionDto>.Ok(PackageVersionDto.From(item, true));
         })
         .WithTags("Packages (Admin)")
-        .RequirePermissions(AiPermissions.Package.Manage)
+        .RequirePermissions(AiPermissions.Package.Publish)
         .WithSummary("AI_PublishPackage")
         .WithDisplayName("Publish Package API")
         .WithDescription(API_DESC.JoinToString("\n"))

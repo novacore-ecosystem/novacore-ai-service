@@ -20,7 +20,7 @@ public sealed class EnumJsonTests(AiApiFactory factory) : IClassFixture<AiApiFac
     [Fact]
     public async Task Enums_SentAsNumbers_AreRejected()
     {
-        var client = TestApi.Client(factory.CreateClient(), "ai-service:configs:manage");
+        var client = TestApi.Client(factory.CreateClient(), "ai-service:configs:update", "ai-service:configs:delete");
 
         var response = await client.PutAsJsonAsync(
             "/admin/ai-config/defaults",

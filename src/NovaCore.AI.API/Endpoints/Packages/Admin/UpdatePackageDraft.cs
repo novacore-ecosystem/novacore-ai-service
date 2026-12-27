@@ -29,7 +29,7 @@ public sealed class UpdatePackageDraftEndpoint : ICarterModule
             return ApiResponse<PackageDraftDto>.Ok(PackageDraftDto.From(item));
         })
         .WithTags("Packages (Admin)")
-        .RequirePermissions(AiPermissions.Package.Manage)
+        .RequirePermissions(AiPermissions.Package.Update)
         .WithSummary("AI_UpdatePackageDraft")
         .WithDisplayName("Update Package Draft API")
         .WithDescription(API_DESC.JoinToString("\n"))

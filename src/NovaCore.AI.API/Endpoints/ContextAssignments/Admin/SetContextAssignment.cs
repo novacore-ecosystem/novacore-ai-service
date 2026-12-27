@@ -41,7 +41,7 @@ public sealed class SetContextAssignmentEndpoint : ICarterModule
             return ApiResponse<AssignmentDto>.Ok(AssignmentDto.From(item));
         })
         .WithTags("ContextAssignments (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Update)
         .WithSummary("AI_SetContextAssignment")
         .WithDisplayName("Set Context Assignment API")
         .WithDescription(API_DESC.JoinToString("\n"))

@@ -14,9 +14,9 @@ public static class TestApi
     public static readonly string[] AllPermissions =
     [
         "ai-service:contexts:view",
-        "ai-service:contexts:manage",
+        "ai-service:contexts:create", "ai-service:contexts:update", "ai-service:contexts:delete",
         "ai-service:packages:view",
-        "ai-service:packages:manage",
+        "ai-service:packages:create", "ai-service:packages:update", "ai-service:packages:delete", "ai-service:packages:publish", "ai-service:packages:import",
         "ai-service:marketplaces:browse",
         "ai-service:marketplaces:share",
     ];

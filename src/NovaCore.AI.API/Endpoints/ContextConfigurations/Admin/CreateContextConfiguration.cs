@@ -40,7 +40,7 @@ public sealed class CreateContextConfigurationEndpoint : ICarterModule
             return ApiResponse<ConfigurationDto>.Ok(ConfigurationDto.From(item));
         })
         .WithTags("ContextConfigurations (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Create)
         .WithSummary("AI_CreateContextConfiguration")
         .WithDisplayName("Create Context Configuration API")
         .WithDescription(API_DESC.JoinToString("\n"))

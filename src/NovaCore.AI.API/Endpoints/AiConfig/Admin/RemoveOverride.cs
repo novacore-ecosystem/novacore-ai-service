@@ -24,7 +24,7 @@ public sealed class RemoveOverrideEndpoint : ICarterModule
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("AiConfig (Admin)")
-        .RequirePermissions(AiPermissions.Config.Manage)
+        .RequirePermissions(AiPermissions.Config.Delete)
         .WithSummary("AI_RemoveOverride")
         .WithDisplayName("Remove Override API")
         .WithDescription(API_DESC.JoinToString("\n"))

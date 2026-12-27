@@ -28,7 +28,7 @@ public sealed class DeleteFolderEndpoint : ICarterModule
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("ContextFolders (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Delete)
         .WithSummary("AI_DeleteFolder")
         .WithDisplayName("Delete Folder API")
         .WithDescription(API_DESC.JoinToString("\n"))

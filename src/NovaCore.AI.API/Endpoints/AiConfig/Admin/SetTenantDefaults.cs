@@ -42,7 +42,7 @@ public sealed class SetTenantDefaultsEndpoint : ICarterModule
             return ApiResponse<TenantDefaultsDto>.Ok(TenantDefaultsDto.From(settings));
         })
         .WithTags("AiConfig (Admin)")
-        .RequirePermissions(AiPermissions.Config.Manage)
+        .RequirePermissions(AiPermissions.Config.Update)
         .WithSummary("AI_SetTenantDefaults")
         .WithDisplayName("Set Tenant Defaults API")
         .WithDescription(API_DESC.JoinToString("\n"))

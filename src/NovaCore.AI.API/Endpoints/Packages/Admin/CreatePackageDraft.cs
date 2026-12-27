@@ -49,7 +49,7 @@ public sealed class CreatePackageDraftEndpoint : ICarterModule
             return ApiResponse<PackageDraftDto>.Ok(PackageDraftDto.From(item));
         })
         .WithTags("Packages (Admin)")
-        .RequirePermissions(AiPermissions.Package.Manage)
+        .RequirePermissions(AiPermissions.Package.Create)
         .WithSummary("AI_CreatePackageDraft")
         .WithDisplayName("Create Package Draft API")
         .WithDescription(API_DESC.JoinToString("\n"))

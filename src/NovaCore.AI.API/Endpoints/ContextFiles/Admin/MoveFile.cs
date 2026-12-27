@@ -31,7 +31,7 @@ public sealed class MoveFileEndpoint : ICarterModule
             return ApiResponse<FileDto>.Ok(FileDto.From(file));
         })
         .WithTags("ContextFiles (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Update)
         .WithSummary("AI_MoveFile")
         .WithDisplayName("Move File API")
         .WithDescription(API_DESC.JoinToString("\n"))

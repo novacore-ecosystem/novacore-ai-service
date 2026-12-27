@@ -10,9 +10,9 @@ public sealed class ModelApiTests(AiApiFactory factory) : IClassFixture<AiApiFac
     private static readonly string[] _all =
     [
         "ai-service:models:view",
-        "ai-service:models:manage",
+        "ai-service:models:update",
         "ai-service:configs:view",
-        "ai-service:configs:manage",
+        "ai-service:configs:update", "ai-service:configs:delete",
         "ai-service:executions:execute",
     ];
 

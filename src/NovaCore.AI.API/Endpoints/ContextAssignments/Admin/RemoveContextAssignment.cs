@@ -24,7 +24,7 @@ public sealed class RemoveContextAssignmentEndpoint : ICarterModule
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("ContextAssignments (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Delete)
         .WithSummary("AI_RemoveContextAssignment")
         .WithDisplayName("Remove Context Assignment API")
         .WithDescription(API_DESC.JoinToString("\n"))

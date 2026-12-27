@@ -26,7 +26,7 @@ public sealed class RelistPackageEndpoint : ICarterModule
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("Packages (Admin)")
-        .RequirePermissions(AiPermissions.Package.Manage)
+        .RequirePermissions(AiPermissions.Package.Publish)
         .WithSummary("AI_RelistPackage")
         .WithDisplayName("Relist Package API")
         .WithDescription(API_DESC.JoinToString("\n"))

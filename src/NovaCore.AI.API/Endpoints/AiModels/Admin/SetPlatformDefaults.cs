@@ -36,7 +36,7 @@ public sealed class SetPlatformDefaultsEndpoint : ICarterModule
             return ApiResponse<PlatformDefaultsDto>.Ok(PlatformDefaultsDto.From(settings));
         })
         .WithTags("AiModels (Admin)")
-        .RequirePermissions(AiPermissions.Model.Manage)
+        .RequirePermissions(AiPermissions.Model.Update)
         .WithSummary("AI_SetPlatformDefaults")
         .WithDisplayName("Set Platform Defaults API")
         .WithDescription(API_DESC.JoinToString("\n"))

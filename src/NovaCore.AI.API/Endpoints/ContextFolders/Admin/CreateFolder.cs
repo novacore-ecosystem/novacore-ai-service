@@ -32,7 +32,7 @@ public sealed class CreateFolderEndpoint : ICarterModule
             return ApiResponse<FolderDto>.Ok(FolderDto.From(folder));
         })
         .WithTags("ContextFolders (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Create)
         .WithSummary("AI_CreateFolder")
         .WithDisplayName("Create Folder API")
         .WithDescription(API_DESC.JoinToString("\n"))

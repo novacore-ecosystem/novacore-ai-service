@@ -34,7 +34,7 @@ public sealed class BulkMoveEndpoint : ICarterModule
             return ApiResponse<BulkItemResult[]>.Ok(results);
         })
         .WithTags("ContextBulk (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Update)
         .WithSummary("AI_BulkMove")
         .WithDisplayName("Bulk Move API")
         .WithDescription(API_DESC.JoinToString("\n"))

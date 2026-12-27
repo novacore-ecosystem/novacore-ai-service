@@ -40,7 +40,7 @@ public sealed class SetCredentialEndpoint : ICarterModule
             return ApiResponse<CredentialDto>.Ok(CredentialDto.From(item));
         })
         .WithTags("AiConfig (Admin)")
-        .RequirePermissions(AiPermissions.Config.Manage)
+        .RequirePermissions(AiPermissions.Config.Update)
         .WithSummary("AI_SetCredential")
         .WithDisplayName("Set Credential API")
         .WithDescription(API_DESC.JoinToString("\n"))

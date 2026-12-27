@@ -31,7 +31,7 @@ public sealed class MoveFolderEndpoint : ICarterModule
             return ApiResponse<FolderDto>.Ok(FolderDto.From(folder));
         })
         .WithTags("ContextFolders (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Update)
         .WithSummary("AI_MoveFolder")
         .WithDisplayName("Move Folder API")
         .WithDescription(API_DESC.JoinToString("\n"))

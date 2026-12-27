@@ -28,7 +28,7 @@ public sealed class DeletePackageDraftEndpoint : ICarterModule
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("Packages (Admin)")
-        .RequirePermissions(AiPermissions.Package.Manage)
+        .RequirePermissions(AiPermissions.Package.Delete)
         .WithSummary("AI_DeletePackageDraft")
         .WithDisplayName("Delete Package Draft API")
         .WithDescription(API_DESC.JoinToString("\n"))

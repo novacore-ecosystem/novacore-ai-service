@@ -47,7 +47,7 @@ public sealed class RequestUploadUrlEndpoint : ICarterModule
             return ApiResponse<UploadTicketDto>.Ok(ticket);
         })
         .WithTags("ContextFiles (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Create)
         .WithSummary("AI_RequestUploadUrl")
         .WithDisplayName("Request Upload URL API")
         .WithDescription(API_DESC.JoinToString("\n"))

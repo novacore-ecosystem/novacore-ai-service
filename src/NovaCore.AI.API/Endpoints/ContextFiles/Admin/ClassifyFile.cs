@@ -36,7 +36,7 @@ public sealed class ClassifyFileEndpoint : ICarterModule
             return ApiResponse<FileDto>.Ok(FileDto.From(file));
         })
         .WithTags("ContextFiles (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Update)
         .WithSummary("AI_ClassifyFile")
         .WithDisplayName("Classify File API")
         .WithDescription(API_DESC.JoinToString("\n"))

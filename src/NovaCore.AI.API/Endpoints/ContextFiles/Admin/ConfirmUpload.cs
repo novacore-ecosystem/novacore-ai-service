@@ -30,7 +30,7 @@ public sealed class ConfirmUploadEndpoint : ICarterModule
             return ApiResponse<FileDto>.Ok(FileDto.From(file));
         })
         .WithTags("ContextFiles (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Create)
         .WithSummary("AI_ConfirmUpload")
         .WithDisplayName("Confirm Upload API")
         .WithDescription(API_DESC.JoinToString("\n"))

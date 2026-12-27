@@ -41,7 +41,7 @@ public sealed class ReplaceContextConfigurationEndpoint : ICarterModule
             return ApiResponse<ConfigurationDto>.Ok(ConfigurationDto.From(item));
         })
         .WithTags("ContextConfigurations (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Update)
         .WithSummary("AI_ReplaceContextConfiguration")
         .WithDisplayName("Replace Context Configuration API")
         .WithDescription(API_DESC.JoinToString("\n"))

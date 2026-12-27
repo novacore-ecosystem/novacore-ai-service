@@ -27,7 +27,7 @@ public sealed class DeleteContextConfigurationEndpoint : ICarterModule
             return ApiResponse<bool>.Ok(true);
         })
         .WithTags("ContextConfigurations (Admin)")
-        .RequirePermissions(AiPermissions.Context.Manage)
+        .RequirePermissions(AiPermissions.Context.Delete)
         .WithSummary("AI_DeleteContextConfiguration")
         .WithDisplayName("Delete Context Configuration API")
         .WithDescription(API_DESC.JoinToString("\n"))
